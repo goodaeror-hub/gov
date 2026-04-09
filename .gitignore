@@ -6,4 +6,6 @@
 .xdg-data/
 .xdg-config/
 .xdg-cache/
+.vercel-login.out
+.vercel-login.err
 Thumbs.db

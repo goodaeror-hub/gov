@@ -14,4 +14,6 @@ AI기본교육-클론-v2.html
 .xdg-data/
 .xdg-config/
 .xdg-cache/
+.vercel-login.out
+.vercel-login.err
 Thumbs.db
