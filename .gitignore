@@ -1,0 +1,9 @@
+.vercel
+.vercel-cli/
+.npm-cache/
+.appdata/
+.localappdata/
+.xdg-data/
+.xdg-config/
+.xdg-cache/
+Thumbs.db

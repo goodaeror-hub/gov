@@ -1,0 +1,17 @@
+원본/
+평생교육이용권.html
+평생교육이용권_files/
+지역바로가기-섹션.html
+지역바로가기-섹션.fragment.html
+ai-clone.css
+ai-clone.js
+AI기본교육-클론-v2.html
+.vercel/
+.vercel-cli/
+.npm-cache/
+.appdata/
+.localappdata/
+.xdg-data/
+.xdg-config/
+.xdg-cache/
+Thumbs.db

@@ -1,0 +1,905 @@
+/* -----------------------------------------------------------------------------
+ * trionsoft v0.1
+ *
+ * ajax 통신& 공통 관련 함수
+ *
+ * -----------------------------------------------------------------------------
+ */
+(function($){
+
+    var window = this, _trionsoft = window.trionsoft, _ph = window.ph, trionsoft = ph = $.ph = $.trionsoft = window.trionsoft = function(){
+        return new trionsoft.fn.init();
+    };
+    
+    trionsoft.fn = trionsoft.prototype = {
+        init: function(){
+            return this;
+        },
+        about: "trionsoft javascript library",
+        version: "0.1.1"
+    };    
+    
+    // 
+    // 문자열의 길이가 주어진 길이보다 적으면 패딩문자로 좌측을 채웁니다. 
+    // @param src 원본문자열 
+    // @param length 문자열의 길이 
+    // @param pad 채울 문자열 
+    // @return 
+    //		패딩된 문자열 
+    trionsoft.lpad = function(src, length, pad){
+    
+        if (!trionsoft.hasText(src)) 
+            return "";
+        
+        var buffer = [];
+        for (var i = 0; i < length - src.length; i++) {
+            buffer.push(pad);
+        }
+        src = buffer.join("") + src;
+        return src.substring(0, length);
+    };
+    
+    //
+    // 공백을 제외한 문자열을 가지고 있는지 확인합니다.  
+    // @param str 체크할 문자여려 
+    // @return
+    //		true : 문자열의 길이가 > 0 이면 , 그밖에 false 
+    trionsoft.hasText = function(str){
+        if (!str) 
+            return false;
+        str = trionsoft.trim(str);
+        if (str == "") 
+            return false;
+        return true;
+    };
+    
+    //
+    // 문자열 앞/뒤의 공백을 제거 합니다.
+    // @str 트림할 문자열 
+    //  
+    trionsoft.trim = function(str){
+        return str.replace(/^\s\s*/, '').replace(/\s\s*$/, '');
+    };
+    
+    //
+    // 문자열이 널이면 널스트링을 반환합니다.
+    // @param str 문자열 
+    // 
+    trionsoft.nvls = function(str){
+        if (!str) 
+            return "";
+        else 
+            return str;
+    };
+    
+    // 
+    // Oracle의 decode 참조. "1,한글,2,영어,기타" 와 같은 문자열을 decodeString
+    // 에 설정하고 expr1에 '2' 값을 설정하면  "영어"를 반환합니다. 주어진 값이
+    // 없으면 마지막 기타를 반환합니다. 
+    // 
+    // @param expr1 찾을 문자열 
+    // @param decodeString 해석할 문자열 
+    // @return 
+    //      검색된 결과 문자열  
+    trionsoft.decode = function(expr1, decodeString){
+        decodeString = trionsoft.trim(decodeString);
+        var strs = decodeString.split(',');
+        return trionsoft.decode_internal(expr1, strs);
+    };
+    
+    // trionsoft.decode의 내부 사용함수. 실제 decode를 담당  
+    // 
+    trionsoft.decode_internal = function(expr1, exprs){
+        var i = 0;
+        var hasElseValue = false;
+        var isMatch = false;
+        var rv = "";
+        var expr = trionsoft.nvls(expr1);
+        var ts = "";
+        
+        // 모두 비교하고 없으면 마지막 값이 리턴값
+        hasElseValue = (exprs.length % 2) == 1 ? true : false;
+        
+        for (i = 0; i < exprs.length; i++) {
+            ts = exprs[i];
+            
+            if (i == 0) {
+                if (expr == exprs[i]) 
+                    isMatch = true;
+                continue;
+            }
+            
+            if ((i % 2) == 1) { // 되돌릴값
+                if (isMatch) {
+                    rv = exprs[i];
+                    break;
+                }
+            }
+            else { // 비교값
+                if (expr == exprs[i]) 
+                    isMatch = true;
+            }
+        }// for
+        if (!isMatch && hasElseValue) 
+            rv = exprs[exprs.length - 1];
+        return rv;
+    };
+    
+    //------------------------------------------------------------------------------
+    // 문자열의끝에서 주어진 길이만큼 분리합니다.
+    // @param str  원본 문자열
+    // @param length 길이
+    //------------------------------------------------------------------------------
+    trionsoft.right = function(str, length){
+        return (str.length >= length) ? str.substring(str.length - length) : str;
+    };
+    
+    //------------------------------------------------------------------------------
+    //  문자열의 시작부분을 잘라냅니다. 
+    //
+    // @param str 원본문자열 
+    // @param length 길이    
+    //------------------------------------------------------------------------------
+    trionsoft.left = function(str, length){
+        return str.length >= length ? str.substring(0, length) : str;
+    };
+    
+    //------------------------------------------------------------------------------
+    // 문자열을 주민등록번호 형식으로 변환합니다.
+    // TODO : replace 이용할 것  
+    //------------------------------------------------------------------------------
+    trionsoft.formatJumin = function(str){
+        if (str == null) 
+            return "";
+        str = trionsoft.replace(str, "-", "");
+        if (str.length < 7) 
+            return str;
+        return trionsoft.left(str, 6) + "-" + str.substring(6);
+    };
+    
+    //------------------------------------------------------------------------------
+    //
+    // 문자열을 주어진 구분자로 날자형식으로 포맷합니다.
+    //------------------------------------------------------------------------------
+    trionsoft.formatDate = function(str, ch){
+        if (str == null) 
+            return "";
+        if (str.length < 5) 
+            return str;
+        else 
+            if (str.length > 4 && str.length < 7) {
+                return trionsoft.left(str, 4) + ch + str.substring(4,6);
+            }
+            else if (str.length < 13 && str.length >11) {
+            	return trionsoft.left(str, 4) + ch + str.substring(4, 6) + ch +
+                str.substring(6,8)+ " " + str.substring(8,10) +":"+ str.substring(10,12);
+            }
+            else if (str.length == 14 ) {
+            	return trionsoft.left(str, 4) + ch + str.substring(4, 6) + ch +
+                str.substring(6,8)+ " " + str.substring(8,10) +":"+ str.substring(10,12) +":" + str.substring(12,14);
+            }
+            else {
+                return trionsoft.left(str, 4) + ch + str.substring(4, 6) + ch +
+                str.substring(6,8);
+                
+            }
+    };
+    
+    //------------------------------------------------------------------------------
+    // 문자열을 우편번호 형식으로 변환합니다. 
+    // TODO : 구현할 것
+    //------------------------------------------------------------------------------
+    trionsoft.formatPostCode = function(str){
+        if (str == null) return "";
+        str = trionsoft.replace(str, "-", "");
+        if (str.length < 6) return str;
+        return trionsoft.left(str, 3) + "-" + trionsoft.right(str, 3);
+    };
+    
+    //------------------------------------------------------------------------------ 
+    // 입력된 숫자형식의 문자열에 콤마를 넣습니다.
+    // @param str 숫자형식의 문자열 
+    // @return 
+    //  	콤마가 삽입된 문자열 
+    //------------------------------------------------------------------------------
+    trionsoft.formatComma = function(str){
+        str += '';
+        x = str.split('.');
+        x1 = x[0];
+        x2 = x.length > 1 ? '.' + x[1] : '';
+        var rgx = /(\d+)(\d{3})/;
+        while (rgx.test(x1)) {
+            x1 = x1.replace(rgx, '$1' + ',' + '$2');
+        }
+        return x1 + x2;
+    };
+    
+    //------------------------------------------------------------------------------
+    // 전화번호 형식으로 변환합니다. 
+    //------------------------------------------------------------------------------ 
+    trionsoft.formatTelno = function(str){
+        if (!str) return "";
+        if (str.length < 3)  {
+        	return str;
+        }else  if (str.length >= 3 & str.length < 5) {
+        	return str.replace(/(^0(?:2|[0-9]{2}))([0-9]+$)/, "$1-$2");
+        }else if (str.length >= 5 & str.length < 8) {
+        	return str.replace(/(^0(?:2|[0-9]{2}))([0-9]{3,4})([0-9]+$)/, "$1-$2-$3");
+        }else if(str.length == 8){
+        	return str.replace(/(^1(?:3|[0-9]{3}))([0-9]+$)/, "$1-$2");
+        }else {
+            return str.replace(/(^0(?:2|[0-9]{2}))([0-9]+)([0-9]{4}$)/, "$1-$2-$3");
+        }
+    };
+    
+    //------------------------------------------------------------------------------
+    // , 를 제거한다.
+    //------------------------------------------------------------------------------
+    trionsoft.trimComma = function(obj){
+    	if (obj){
+	    	if (obj.length){
+		    	for (idx=0; idx < obj.length ; idx++){
+		    		obj[idx].value = trionsoft.replace(obj[idx].value, ",", "");
+		    	}
+	    	}else{
+	    		obj.value = trionsoft.replace(obj.value, ",", "");
+	    	}
+    	}
+    };
+    //------------------------------------------------------------------------------
+    // , 를 넣어 준다.
+    //------------------------------------------------------------------------------
+    trionsoft.setComma = function(obj){
+    	for (idx=0; idx < obj.length ; idx++){
+    		obj[idx].value = trionsoft.formatComma(obj[idx].value);
+    	}
+    };
+    //------------------------------------------------------------------------------
+    // 선택된 ID 객체의 className을 변경한다.
+    //------------------------------------------------------------------------------
+    trionsoft.changeClassName = function(objId, name){
+    	objId.className = name;
+    };
+    
+    //------------------------------------------------------------------------------ 
+    // findStr을 찾아서 replaceStr로 바꿉니다. 
+    // @param str 원본 문자열 
+    // @param findStr 찾을 문자열
+    // @param replaceStr 치환할 문자열 
+    // @return 
+    //		치환된 문자열 
+    //------------------------------------------------------------------------------
+    trionsoft.replace = function(str, findStr, replaceStr){
+        if (!str)  return str;
+        return str.replace(new RegExp(findStr, "g"), replaceStr);
+    };
+    
+    //------------------------------------------------------------------------------
+    // 숫자이외의 문자가 포함되었는지 체크합니다. 
+    // @param str 문자열 
+    // @return 
+    //		true: 정수값이면 
+    //      false: 아니면 
+    //------------------------------------------------------------------------------
+    trionsoft.isCurrency = function(str){
+        return !str.match(/[^0-9,\.]{1,}/);
+    };
+    
+    //------------------------------------------------------------------------------
+    // 숫자이외의 문자가 포함되었는지 체크합니다. 
+    // @param str 문자열 
+    // @return 
+    //		true: 정수값이면 
+    //      false: 아니면 
+    //------------------------------------------------------------------------------
+    trionsoft.isNumber = function(str){
+        return !str.match(/[^0-9]{1,}/);
+    };
+    
+    //------------------------------------------------------------------------------
+    // 숫자와 대쉬만 있는지 체크 
+    // @param str 문자열 
+    // @return 
+    //   true : 정수, 대쉬(-) 이면 
+    //   false : 아니면 
+    //------------------------------------------------------------------------------
+    trionsoft.isNumberDash = function(str){
+        return !str.match(/[^0-9\-]{1,}/);
+    };
+    //------------------------------------------------------------------------------
+    // 숫자와 슬래쉬만 있는지 체크 
+    // @param str 문자열 
+    // @return 
+    //   true : 정수, 슬래쉬(/) 이면 
+    //   false : 아니면 
+    //------------------------------------------------------------------------------
+    trionsoft.isNumberSlash = function(str){
+    	return !str.match(/[^0-9\/]{1,}/);
+    };
+    //------------------------------------------------------------------------------
+    // 주민등록번호 체크 
+    // @param jumin_no 주민등록번호 
+    //------------------------------------------------------------------------------ 
+    trionsoft.isJuminNo = function(jumin_no){ 
+        //한국인 체크
+        var check1 = trionsoft.isIJuminNo(jumin_no);
+
+        //외국인 체크
+//        var check2 = trionsoft.isFJuminNo(jumin_no);
+
+//        if(check1 == false && check2 == false){
+        if(check1 == false){
+            return false; 
+        }else{
+            return true;
+        }
+    };
+    //------------------------------------------------------------------------------
+    // 주민등록번호 체크 (내국인)
+    // @param jumin_no 주민등록번호 
+    //------------------------------------------------------------------------------ 
+    trionsoft.isIJuminNo = function(jumin_no){
+        var jumin1, jumin2, a, b, c, d, e, f, g, h, i, j, k, l, sum, pivot, modulus, endnumber;
+        
+        if (jumin_no.length != 13) 
+            return false;
+        
+        var str_jumin1 = jumin_no.substring(0, 6);
+        var str_jumin2 = jumin_no.substring(6, 13);
+        
+        jumin1 = str_jumin1;
+        jumin2 = str_jumin2;
+        
+        a = jumin1.substring(0, 1);
+        aa = a * 2;
+        b = jumin1.substring(1, 2);
+        bb = b * 3;
+        c = jumin1.substring(2, 3);
+        cc = c * 4;
+        d = jumin1.substring(3, 4);
+        dd = d * 5;
+        e = jumin1.substring(4, 5);
+        ee = e * 6;
+        f = jumin1.substring(5, 6);
+        ff = f * 7;
+        
+        g = jumin2.substring(0, 1);
+        gg = g * 8;
+        h = jumin2.substring(1, 2);
+        hh = h * 9;
+        i = jumin2.substring(2, 3);
+        ii = i * 2;
+        j = jumin2.substring(3, 4);
+        jj = j * 3;
+        k = jumin2.substring(4, 5);
+        kk = k * 4;
+        l = jumin2.substring(5, 6);
+        ll = l * 5;
+        
+        pivot = jumin2.substring(6, 7);
+        
+        sum = aa + bb + cc + dd + ee + ff + gg + hh + ii + jj + kk + ll;
+        modulus = sum % 11;
+        endnumber = 11 - modulus;
+        
+        if (endnumber == 11) 
+            endnumber = 1;
+        else 
+            if (endnumber == 10) 
+                endnumber = 0;
+            else 
+                endnumber = endnumber;
+        
+        if (pivot != endnumber) {
+            return false;
+        }
+        else {
+            return true;
+        }
+        return true;
+    };
+    
+    //------------------------------------------------------------------------------
+    // 외국인 주민등록번호 체크 
+    // @param jumin_no 주민등록번호 
+    // 2021.01.22 이후 사용X
+    //------------------------------------------------------------------------------ 
+    trionsoft.old_isFJuminNo = function(fgnno){
+    	 var sum=0; 
+         var odd=0; 
+         buf = new Array(13); 
+         
+         for(i=0; i<13; i++) { buf[i]=parseInt(fgnno.charAt(i)); } 
+         	odd = buf[7]*10 + buf[8]; 
+         	if(odd%2 != 0) { return false; } 
+         	if( (buf[11]!=6) && (buf[11]!=7) && (buf[11]!=8) && (buf[11]!=9) ) { 
+                 return false; 
+         	}
+         	
+         multipliers = [2,3,4,5,6,7,8,9,2,3,4,5]; 
+         
+         for(i=0, sum=0; i<12; i++) { sum += (buf[i] *= multipliers[i]); } 
+         
+         sum = 11 - (sum%11); 
+         
+         if(sum >= 10) { sum -= 10; } 
+         sum += 2; 
+         if(sum >= 10) { sum -= 10; } 
+         if(sum != buf[12]) { return false } 
+         return true; 
+     };
+     
+     /*
+      * 2021.01.22 psy
+      * 외국인 주민등록번호 체크
+      */
+     trionsoft.isFJuminNo = function(fgnno){
+         var checkSum = 0;
+         for(var i=0; i<12; i++) checkSum += ((fgnno.substr(i,1)>>0)*((i%8)+2));
+      
+         var modCheckSum = checkSum%11;//검증값 합계를 11로 나눈 나머지수
+         var frnMatch = (13-(modCheckSum))%10 == fgnno.substr(12,1);//13-검증합계를 11로 나눈 나머지수를 10으로 나눈 나머지수와 주민등록번호 마지막 13번째 자리 숫자가 같으면 true, 아니면 false
+     	
+         return frnMatch;
+     };
+     
+    //------------------------------------------------------------------------------
+    // 주민등록번호로 생년월일 구하기 
+    //------------------------------------------------------------------------------
+    trionsoft.getBirthDateByJumin = function(jumin_no, delimiter){
+        var birthday = ""
+        var len = jumin_no.length;
+        
+        if ((typeof(delimiter) == "undefined")) 
+            delimiter = "";
+        
+        if (len == 13) {
+            var iBirth = parseFloat(jumin_no.substring(0, 6));
+            var iSex = parseInt(jumin_no.substring(6, 7));
+            
+            if (!isNaN(iBirth) && !isNaN(iSex)) {
+                var pre_year = "";
+                if (iSex == 1 || iSex == 2 || iSex == 5 || iSex == 6) {
+                    pre_year = "19";
+                }
+                else 
+                    if (iSex == 3 || iSex == 4 || iSex == 7 || iSex == 8) {
+                        pre_year = "20";
+                    }
+                    else {
+                        pre_year = "18";
+                    }
+                
+                birthday = pre_year + jumin_no.substring(0, 2) + delimiter +
+                jumin_no.substring(2, 4) +
+                delimiter +
+                jumin_no.substring(4, 6)
+            }
+            
+        }
+        return birthday;
+    };
+    //------------------------------------------------------------------------------
+    // 주민등록번호로 성별 구하기
+    //------------------------------------------------------------------------------
+    trionsoft.getSexByJumin = function(jumin_no){
+        if (!jumin_no) 
+            return "";
+        
+        var sex = "";
+        var len = jumin_no.length;
+        //jumin_no = jumin_no.replace(/-/g, "");
+        jumin_no = trionsoft.replace(jumin_no, "-", "");
+        
+        if (len >= 7) {
+            var iSex = parseInt(jumin_no.substring(6, 7));
+            
+            if (!isNaN(iSex)) {
+                if (iSex == 1 || iSex == 3 || iSex == 5 || iSex == 7) {
+                    sex = "남자";
+                }
+                else 
+                    if (iSex == 2 || iSex == 4 || iSex == 6 || iSex == 8) {
+                        sex = "여자";
+                    }
+                    else {
+                        sex = "";
+                    }
+            }
+        }
+        return sex;
+    };
+    //------------------------------------------------------------------------------
+    // 바이트로 환산한 문자열의 길이값 반환.
+    //------------------------------------------------------------------------------
+    trionsoft.getBytesLength = function(str){
+        str_len = str.length;
+        byte_cnt = 0;
+        if (str_len != escape(str).length) {
+            for (i = 0; i < str_len; i++) {
+                byte_cnt++;
+                if (isUnicode(str.charAt(i))) {// unicode 문자열.
+                    byte_cnt++; // 한바이트 더 추가.
+                }
+            }
+        }
+        else 
+            byte_cnt = str_len;
+        return byte_cnt;
+    };
+    
+    /* ---------------- trionsoft control utility function ----------------------- */
+    // 이벤트 발생시 입력컨트롤의 값을 검증하기 위한 함수                       
+    //------------------------------------------------------------------------------
+    // element의 value의 값에 콤마를 삽입
+    //------------------------------------------------------------------------------
+    trionsoft.evtComma = function(evt){
+        this.value = trionsoft.formatComma(this.value.replace(/,/g, ""));
+    };
+    
+    //------------------------------------------------------------------------------
+    // 정수가  아닌것은 지웁니다. alet() 표시
+    // @param evt Event Object 
+    //------------------------------------------------------------------------------
+    trionsoft.evtNum = function(evt){
+    
+        //if(!$.isNumber(evt.keyCode)) {
+        if (!trionsoft.isInteger(this.value)) {
+            alert("숫자만 입력가능합니다.");
+            this.value = this.value.replace(/[^0-9]/g, "");
+            return false;
+        }
+        return true;
+    };
+	
+	/**
+	 * 길이 제한하기
+	 * 사용법 $("#select").bind("keyup", {size:2}, trionsoft.evtLimitSize)
+	 * @param {Object} evt
+	 * @param {Object} size
+	 */
+	trionsoft.evtMaxSize = function(evt) {
+//		alert(typeof evt.data.size);
+		var n = evt.data.size;
+//		var n = size;
+        if (typeof n == 'number') { 
+//			alert(this.value + " : " + n); 
+            this.value = trionsoft.left(this.value, n);
+            return true;
+        } 
+        return false;
+	}; //:
+    
+    //------------------------------------------------------------------------------
+    // 전화번호 형식(123-4444-8888)이 아니면 지웁니다. alert 표시 
+    //------------------------------------------------------------------------------ 
+    trionsoft.evtTelno = function(evt){
+        var str = this.value.replace(/[^0-9]/g, "");
+        
+        if (!trionsoft.isNumberDash(this.value)) {
+            alert("전화번호 형식 123-5678-9999 만 입력가능합니다.");
+            this.value = this.value.replace(/[^0-9\-]/g, "");
+            return false;
+        }
+        this.value = trionsoft.formatTelno(str);
+        return true;
+    };
+    
+    //------------------------------------------------------------------------------
+    // 날자형식이 아니면 지웁니다.
+    //------------------------------------------------------------------------------
+    trionsoft.evtDate = function(evt){
+    	
+        var str = this.value.replace(/[^0-9]/g, "");
+        
+        if (!trionsoft.isNumberDash(this.value)) {
+            alert("날자형식 9999-12-31 만 입력가능합니다.");
+            this.value = str;
+            return false;
+        }
+        
+        if(this.value.length == 10) {
+	        var val = this.value;
+	        if((Number(val.substring(5,7)) < 1 ||  Number(val.substring(5,7)) > 13)||(Number(val.substring(8,10)) < 1 ||  Number(val.substring(8,10)) > 32)) {
+	        	alert("정확한 일자를 입력해 주세요.");
+	        	this.value = str;
+	        }
+        }
+        
+        this.value = trionsoft.formatDate(str, "-");
+        return true;
+    };
+    
+    //------------------------------------------------------------------------------
+    // 주민등록번호 형식이 아니면 지웁니다. 
+    //------------------------------------------------------------------------------
+    trionsoft.evtJumin = function(evt){
+    
+        var str = this.value.replace(/[^0-9]/g, "");
+        
+        if (!trionsoft.isNumberDash(this.value)) {
+            alert("주민등록번호 형식 010123-1****** 만 입력가능합니다.");
+            this.value = str;
+            return false;
+        }
+        this.value = trionsoft.formatJumin(str);
+        return true;
+        
+    };
+    
+    //------------------------------------------------------------------------------
+    // 이미지를 마우스 오버/아웃시.
+    //------------------------------------------------------------------------------
+    trionsoft.swapImage = function(src, overImage, outImage){
+        $(src).mouseover(function(){
+            this.src = overImage;
+        }).mouseout(function(){
+            this.src = outImage;
+        })
+    };
+    
+    /**
+     * AJAX 관련 함수들
+     */
+    // 웹방화벽 탐지 문자열
+	var forbiddenWords = [
+	  'copy', 'echo', 'type', 'cat', 'more', 'head', 'tail', 'less', 'cp',
+	  '/bin/sh', '/bin/tcsh', '/bin/bash', '/bin/csh', 'xwsh', 'ls',
+	  'shutdown', 'halt', 'reboot', 'passwd', 'netstat', 'ifconfig',
+	  'chown', 'chmod', 'chgrp', 'perl', 'sh', 'tcsh', 'bash', 'csh',
+	  'dir', 'ipconfig', 'ping.exe', 'perl.exe', 'del', 'rmdir', 'rm',
+	  'init', 'kill', 'killall', 'wget', 'ftp', 'nc', 'net', 'tftp', 'ping',
+	  'config.php', '/etc/passwd', '/etc/shadow', '/etc/resolv.conf',
+	  'httpd.conf', 'win.ini', 'autoexec.bat', 'boot.ini',
+	  '\\system32\\config\\SAM', 'signPri.key', '-->', '<!--#exec',
+	  '<!--#config', '<!--#echo', '<!--#fsize', '<!--#include', '<', '>', '>>'
+	];
+	
+	/**
+	 * 다용도 AJAX 함수
+	 * trionsoft.ajaxCall = function(url, form, selectorDiv, returnObj, isLoading, validation, paramCallback, callback)
+	 * 
+	 * @param {Object} url 대상 URL
+	 * @param {Object} form FORM을 submit 할 경우
+	 * @param {Object} selectorDiv DIV을 갱신(refresh)할 selector Id
+	 * @param {Object} returnObj  json-> json리턴 html->html리턴
+	 * @param {Object} isLoading isLoading
+	 * @param {Object} validation validation 함수 호출이 가능함(true를 return하면 통과)
+	 * @param {Object} param callback 함수로 넘길 파라미터값 (id/name명등) 
+	 * @param {Object} callback 콜백 함수
+	 */ 
+    trionsoft.ajaxCall = function(url, form, selectorDiv, returnObj, isLoading, validation, param, callback, async, timeout){
+    	var queryString = '';
+		var recieveDataType = 'json';
+		
+		if(returnObj != 'undefined' && returnObj != null && returnObj != '' && returnObj == 'html' ) {
+			recieveDataType = 'html';
+		}
+		if(isLoading != 'undefined' && isLoading != null && isLoading != '' && isLoading == true ) {
+			if( param != "popup" ) {
+				selectorDiv.html('<table style="width:100%; height: 100%" ><tbody><tr><td valign="middle" align="center"><img src="/images/biz/comm/loader.gif"/></td></tr></tbody></table>');
+			}
+		}
+		if(form != null){
+			queryString = form.formSerialize();
+			/*
+			try {
+				var keyValuePairs = queryString.split('&');
+				for (var pair of keyValuePairs) {
+					var [key, value] = pair.split("=");
+					if (value) {
+						var decodedValue = decodeURIComponent(value.replace(/\+/g, ' ')).toLowerCase();
+						for (var word of forbiddenWords) {
+							if (decodedValue == word.toLowerCase()) {
+								alert("금지된 문자열로 인하여 오류가 발생했습니다.");
+								return;
+							}
+						}
+					}
+				}
+			} catch(e) {
+				console.log(e);
+			}
+			*/
+		}
+		if(async == 'undefined' || async == null)
+			async = true;
+		
+		if(timeout == 'undefined' || timeout == null) {
+			timeout = 300000; //3분
+		}
+        var options = {
+        	async:async,
+        	//contentType : 'application/x-www-form-urlencoded; charset=UTF-8',
+        	beforeSend: function (XMLHttpRequest) {
+        		XMLHttpRequest.setRequestHeader('Ajax', 'true');
+        	},
+			data : queryString,
+            url: url, // override for form's 'action' attribute 
+            beforeSubmit: validation, // pre-submit callback 
+            success:  //callback,// post-submit callback
+	        function(response, statusText){
+	        	if(callback != 'undefined' && callback != null && callback != ''){
+	        		if(param != 'undefined' && param != null && param != ''){
+	        			if(validation != 'undefined' && validation != null && validation != ''){
+	        				callback(response, statusText, param, validation);
+	        			}else{
+	        				callback(response, statusText, param);
+	        			}
+	        		}else{
+	        			callback(response, statusText);
+	        		}
+	        	}
+	    	},
+            type: 'post',
+            dataType: recieveDataType,
+            error: function(response, statusText){
+					if(response.statusCode != 'undefined' && response.statusCode != '' && response.statusCode != null &&
+						response.statusText != 'undefined' && response.statusText != '' && response.statusText != null
+					)
+	    	        console.log("AJAX 호출 실패 : " + response.statusCode + ":" + response.statusText + ":" + statusText);
+	    	        alert("서버와의 통신중 오류가 발생했습니다.");
+	    	},
+            timeout: timeout,
+            complete: function(response, statusText){
+	    		if(returnObj != 'undefined' && returnObj != null && returnObj != '' && returnObj == 'html' ) {
+	    			if ( statusText == "success" || statusText == "notmodified" ){
+	    				selectorDiv.html( response.responseText );
+	    				if(param == "noPagging") {
+							$(".total").hide();
+							$(".paging").hide();
+						}
+	    			}
+	    		}
+	    	}
+        }
+		$.ajax(options);
+    }
+    
+	/**
+	 * Ajax 통신의 응답처리시 결과 값 check
+	 * @param {Object} response
+	 * @param {Object} statusText
+	 */
+    trionsoft.checkAjaxStatus = function(response, statusText){
+    
+    	if (!(statusText == "success")) {
+            alert("서버와의 통신중 알수없는 오류가 발생했습니다.");
+            return false;
+        }
+        
+//        if (response.statusCode == "logout") {
+//            alert(response.statusText);
+//            window.location.href = '/login/logout.do';
+//            return false;
+//        }
+        
+        if (response.statusCode == "500") {
+            alert(response.statusText);
+            return false;
+        }
+        return true;
+    }
+    
+    trionsoft.fn.init.prototype = trionsoft.fn;
+    
+    var divOrg = "";
+    trionsoft.showLoadingDiv = function ( obj ){
+    	divOrg = obj.html(); 
+		obj.html('<table style="width:100%; height: 100%" ><tbody><tr><td valign="middle" align="center"><img src="/images/biz/comm/loader.gif"/></td></tr></tbody></table>');
+    }
+    
+    trionsoft.hiddenLoadingDiv = function ( obj ){
+    	obj.html( divOrg );
+    }
+    
+    
+  /*===================캘린더 공통 start========================*/  
+    /* 24.02.13 캘린더 공통 체크
+     * requireTypeDateObj에는 필수값 캘린더 id 리스트 StartId만 입력.
+     *  입력 타입 두개일때  n개일때 ex)  {'H':['startId1',...],'E':['startId1'],...}, 하나일때는 1개의 객체만 생성  'H':['startId1',...]
+     *  submit 시 체크대상 타입 선택  ex) trionsoft.fnCheckDateTerm('H')
+     *  
+     *  fnSetDateFormat input 입력시 사용.
+     */
+    trionsoft.requireTypeDateObj = {}; //등록된 ID가 화면에 없을 경우는 대상 무시하고 필수체크 진행.
+    
+    trionsoft.fnSetDateFormatCheck = function(){
+    	//blur 액션으로 날짜 형식 체크  
+    	// 입력 가능 포맷  YYYYMMDD OR YYYY-MM-DD(YYYYMMDD->YYYY-MM-DD 자동 변경)
+    	//미입력은 fnCheckDateTerm에서 체크
+    	var checkDeFormat = new RegExp(/^\d{4}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])$/);
+    	//키업시 포맷체크(del,backspace 예외)
+    	$('div[class="input_calendar"]').find('input[type="text"]').keyup(function(e){    		
+    		var obj = $(this);
+    		if(obj.val() != '' && (e.keyCode != 8 && e.keyCode != 46) && ((obj.val().length >=8 && obj.val().indexOf('-') == -1) || obj.val().length == 12)){
+        		if(!checkDeFormat.test(obj.val())){
+        			let tmpSt = obj.val().substr(0,4) + "-" + obj.val().substr(4,2) + "-" + obj.val().substr(6,2);
+        			if(checkDeFormat.test(tmpSt)){
+        				obj.val(tmpSt);
+        			} else {
+        				alert(obj.attr('title')+' 날짜형식이 잘못되엇습니다.');
+        				obj.val("");
+        				  return false;
+        			}
+        		}
+        	}
+    	});
+    	//포커스 아웃 시 포맷 체크(일부 삭제 이후 포커싱 아웃 방지)
+    	$('div[class="input_calendar"]').find('input[type="text"]').blur(function(e){
+    		var obj = $(this);
+    		if(obj.val() != ''){
+    			if(!checkDeFormat.test(obj.val())){
+    				alert(obj.attr('title')+' 날짜형식이 잘못되엇습니다.');
+    				obj.val("");
+    				  return false;
+    			}
+        	}
+    	});
+    }
+    //submit 체크
+    trionsoft.fnCheckDateTerm = function(fromType){
+    	/* 체크 대상  submit 최종 체크
+    	 * 1.requireTypeDateObj에 StartId 대상이 있으면 필수 end 포함 입력 체크 
+    	 * 2.start 혹은 end에 값이 있는데 한쪽에 없을경우 체크
+    	 * 3.시작일이 종료일보다 큰경우 체크
+    	 * 4.end가 없으면 필수값일 경우만 end에서 체크
+    	 * */
+    	if(fromType == undefined || fromType == null){
+    		fromType =='';
+    		
+    	}
+    	
+    	var typeDateTargetObj = this.requireTypeDateObj[fromType];
+    	var continueResult = true;
+    	$('div[class="input_calendar"]').find('input[type="text"]').each(function(i,obj){
+    		if(continueResult){
+    			var startObj = $(obj);
+    			var startObjId = String(startObj.attr('id'));
+    			var endObj = null; //Start가 포함되지 않으면 null End에서 객체를 찾지 못하면  undefined
+    			if(startObjId.indexOf('Start') > 0){
+    				endObj = $('#'+startObjId.replace('Start','End'));
+    			}
+
+    			//Start, End가 있을경우만
+    			if(startObjId.indexOf('Start') > 0 && endObj != undefined && endObj != null && typeDateTargetObj.includes(startObjId)){
+    				if(typeDateTargetObj != undefined && typeDateTargetObj.includes(startObjId) && startObj.val() == '' && endObj.val() == ''){
+        				//필수대상인 경우는 시작,종료일 모두 없을경우도 체크
+        				alert(startObj.attr('title')+'을 지정 해 주세요.');
+        				continueResult = false;
+        				startObj.focus();
+        			} else if(startObj.val() == '' && endObj.val() != ''){
+        				//둘중 하나만 입력된 경우 체크
+        				alert(startObj.attr('title')+'을 지정 해 주세요.');
+        				continueResult = false;
+        				startObj.focus();
+        			}else if(startObj.val() != '' && endObj.val() == ''){
+        				//둘중 하나만 입력된 경우 체크
+        				alert(endObj.attr('title')+'을 지정 해 주세요.');
+        				continueResult = false;
+        				endObj.focus();
+        			} else if(startObj.val() != '' && endObj.val() != ''){
+        				//둘다 입력된경우 시작 종료일 체크
+        				if(Number(startObj.val().replaceAll('-','')) > Number(endObj.val().replaceAll('-',''))){
+        					alert(endObj.attr('title')+'이 시작일 보다 이전일 수 없습니다.');
+        					continueResult = false;
+        					startObj.focus();
+        				}	
+        			}
+    			} else {
+    				//END없으면
+    				if(typeDateTargetObj != undefined && typeDateTargetObj.includes(String(startObjId)) && startObj.val() == ''){
+        				alert(startObj.attr('title')+'을 지정 해 주세요.');
+        				continueResult = false;
+        				startObj.focus();
+        			}
+    			}
+    			
+    		}
+    	});
+    	return continueResult;
+    }
+   /*===================캘린더 공통 end========================*/ 
+    
+    
+})(jQuery);

@@ -1,0 +1,1777 @@
+/********************************************************
+파일명 : comm.js
+설 명 : T.I.M.S	공통 JavaScript
+수정일 수정자 Version Function 명
+------- -------- ---------- --------------
+*********************************************************/
+// 공통
+$(function(){
+//	$("input:text").eq(0).focus();//selector 첫번째 input:text focus 
+	
+	$("a").css("cursor","pointer");//selector Id : a link cursor:pointer css
+	
+	$("[id*='btn']").css("cursor","pointer");//selector Id : btn* cursor:pointer css
+	
+	$(".btnCursor").css("cursor","pointer");//selector Id : btn* cursor:pointer css
+});
+
+// 필드제약
+$(document).ready( function(){
+	//필드 자동 공백제거
+	fn_comm_spaceAutoReplace("isTrim");
+	
+	//필드 자동 숫자이외 문자열제거
+	fn_comm_numberTrueFalse("isNmuber");
+	
+	//필드 자동 한글이외 문자열제거
+	fn_comm_KoreanTrueFalse("isKorean");
+	
+	//필드 자동 영문이외 문자열제거
+	fn_comm_EnglishTrueFalse("isEnglish");
+	
+	//필드 자동 영문숫자이외 문자열제거
+	fn_comm_EnglishNumTrueFalse("isEngNum");
+	
+	// 파일업로드 버튼 공통 함수
+	const uploadButton = document.querySelector('[name="button_1"]');
+
+	if(uploadButton !== null){
+	    uploadButton.addEventListener('click', function() {
+			document.querySelectorAll('[name^="file_"]')[0].click();
+	    });
+	}
+	
+});
+
+var cellCertificatePop;
+var callback_cellCertificatePop = function(response, statusText, form) {
+	if( !trionsoft.checkAjaxStatus(response, statusText) ) return;
+	
+	if ( response.data[0] == "0" ){
+		var url = "http://check.namecheck.co.kr/checkplus_new_model/checkplus.cb?m=checkplusSerivce&EncodeData="+response.data[1];
+		
+		cellCertificatePop = window.open(url, "산림복지서비스이용권지원시스템", "width=425, height=535");
+	}
+};
+
+var callback_cellCertificateNamePop = function(response, statusText, form) {
+	if( !trionsoft.checkAjaxStatus(response, statusText) ) return;
+	
+	if ( response.data[0] == "0" ){
+		form.find("input[name=mberNm]").attr("readonly",true);
+		form.find("input[name=pid1]").attr("readonly",true);
+		form.find("input[name=pid2]").attr("readonly",true);
+		form.find("input[name=mberNm]").keydown(function(){
+			alert("핸드폰 실명인증 진행중에 이름을 변경할 수 없습니다.\n변경하시려면 취소선택을 해주세요.");
+		});
+		form.find("input[name=pid1]").keydown(function(){
+			alert("핸드폰 실명인증 진행중에 주민등록번호를 변경할 수 없습니다.\n변경하시려면 취소선택을 해주세요.");
+		});
+		form.find("input[name=pid2]").keydown(function(){
+			alert("핸드폰 실명인증 진행중에 주민등록번호를 변경할 수 없습니다.\n변경하시려면 취소선택을 해주세요.");
+		});
+		
+		var url = "http://check.namecheck.co.kr/checkplus_new_model/checkplus.cb?m=checkplusSerivce&EncodeData="+response.data[1];
+		
+		cellCertificatePop = window.open(url, "산림복지서비스이용권지원시스템", "width=425, height=535");
+	}
+};
+
+var callback_cellCheckOpenPop = function(response, statusText, form) {
+//	if( !trionsoft.checkAjaxStatus(response, statusText) ) return;
+	
+	form.find("input[name=mberNm]").attr("readonly",true);
+	form.find("input[name=pid1]").attr("readonly",true);
+	form.find("input[name=pid2]").attr("readonly",true);
+	form.find("input[name=mberNm]").keydown(function(){
+		alert("핸드폰 실명인증 진행중에 이름을 변경할 수 없습니다.\n변경하시려면 취소선택을 해주세요.");
+	});
+	form.find("input[name=pid1]").keydown(function(){
+		alert("핸드폰 실명인증 진행중에 주민등록번호를 변경할 수 없습니다.\n변경하시려면 취소선택을 해주세요.");
+	});
+	form.find("input[name=pid2]").keydown(function(){
+		alert("핸드폰 실명인증 진행중에 주민등록번호를 변경할 수 없습니다.\n변경하시려면 취소선택을 해주세요.");
+	});
+		
+	$("#cpid").val(response.data[0]);
+	$("#req_info").val(response.data[1]);
+	//2014.02.21 :443 , https 요청 replace 처리 천명우
+	var rtn_url = response.data[2];
+	if(window.location.protocol == "https:"){
+		rtn_url = response.data[2].replace("http","https");
+	}
+	$("#rtn_url").val(rtn_url.replace(":443",""));
+
+	var KMCIS_window;
+	 window.name = 'sendJsp';
+		
+ 	DRMOK_window = window.open('', 'DRMOKWindow', 'width=425, height=550, resizable=0, scrollbars=no, status=0, titlebar=0, toolbar=0, left=435, top=250' );
+
+    if(DRMOK_window == null){
+		alert(" ※ 윈도우 XP SP2 또는 인터넷 익스플로러 7 사용자일 경우에는 \n    화면 상단에 있는 팝업 차단 알림줄을 클릭하여 팝업을 허용해 주시기 바랍니다. \n\n※ MSN,야후,구글 팝업 차단 툴바가 설치된 경우 팝업허용을 해주시기 바랍니다.");
+    }
+    
+    document.cellForm.action = 'https://www.mobile-ok.com/popup/auth/auth_pop.jsp';
+    document.cellForm.target = 'DRMOKWindow';
+    document.cellForm.submit();
+		//var url = "http://check.namecheck.co.kr/checkplus_new_model/checkplus.cb?m=checkplusSerivce&EncodeData="+response.data[1];
+		
+	//	cellCertificatePop = window.open(url, "산림복지서비스이용권지원시스템", "width=425, height=535");
+	
+};
+
+var callback_cellCheckPop = function(response, statusText, form) {
+//	if( !trionsoft.checkAjaxStatus(response, statusText) ) return;
+	
+	$("#cpid").val(response.data[0]);
+	$("#req_info").val(response.data[1]);
+	$("#rtn_url").val(response.data[2]);
+	
+	var KMCIS_window;
+	 window.name = 'sendJsp';
+		
+ 	DRMOK_window = window.open('', 'DRMOKWindow', 'width=425, height=550, resizable=0, scrollbars=no, status=0, titlebar=0, toolbar=0, left=435, top=250' );
+
+    if(DRMOK_window == null){
+		alert(" ※ 윈도우 XP SP2 또는 인터넷 익스플로러 7 사용자일 경우에는 \n    화면 상단에 있는 팝업 차단 알림줄을 클릭하여 팝업을 허용해 주시기 바랍니다. \n\n※ MSN,야후,구글 팝업 차단 툴바가 설치된 경우 팝업허용을 해주시기 바랍니다.");
+    }
+    
+    document.cellForm.action = 'https://www.mobile-ok.com/popup/auth/auth_pop.jsp';
+    document.cellForm.target = 'DRMOKWindow';
+    document.cellForm.submit();
+};
+
+
+function fn_comm_submitBlock(){
+	$.blockUI({ 
+        message: $("#submitloadingBar"), 
+        css: { 
+            top:  ($(window).height() - 400) /2 + "px", 
+            left: ($(window).width() - 400) /2 + "px", 
+            width: "400px" 
+        } 
+    });
+}
+
+function fn_comm_submitBlock(timeout){
+	$.blockUI({ 
+		message: $("#submitloadingBar"), 
+		css: { 
+			top:  ($(window).height() - 400) /2 + "px", 
+			left: ($(window).width() - 400) /2 + "px", 
+			width: "400px" 
+		} 
+	});
+	
+	setTimeout($.unblockUI, timeout);
+}
+/**
+ * @param btnSearch 모든 input 텍스트 박스 엔터 조회
+ * fn_comm_enterSearch($("#btnSearch")); <--사용방법
+ */
+function fn_comm_enterSearch(btnSearch) {
+	$("input:text").keydown( function(e) {
+		if (e.keyCode == 13) {
+			btnSearch.click();
+		}
+	})// :
+}
+function fn_comm_enterEvent(btnSearch, selectorId) {
+	$("#"+selectorId).keyup( function(e) {
+		if (e.keyCode == 13) {
+			btnSearch.click();
+		}
+	})// :
+}
+
+/************************************************************************
+함수명 : fn_change_background_selectRow
+설 명 : 테이블의 선택된 row 배경색상 변경
+인 자 : tableID(테이블ID)/srcElement(객체)/titleRowCnt(시작로우번호)/basicBgColor(기본배경색)/selectBgColor(선택한배경색)
+사용법 : fn_change_background_selectRow(tableID, srcElement, titleRowCnt, basicBgColor, selectBgColor)
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_change_background_selectRow(tableID, srcElement, titleRowCnt, basicBgColor, selectBgColor) {
+	
+	// Get a reference to the table
+	var tableRef = document.getElementById(tableID);
+
+	if(!titleRowCnt)   titleRowCnt = 1; 		  // 제목 Row수
+	if(!basicBgColor)  basicBgColor = "#FFFFFF";  // 기본배경색
+	if(!selectBgColor) selectBgColor = "#F1F1F1"; // 선택배경색
+
+	// Row Length
+	var selectRowIndex = srcElement.rowIndex;
+	var tableRows = tableRef.rows.length;
+	var tableCellLength = 0;
+	var cellBgColor = "";
+	for(var i=titleRowCnt; i<tableRows; i++) {
+		tableCellLength = tableRef.rows[i].cells.length;
+
+		// 선택Row에 따른 색상설정
+		if(i == selectRowIndex) {
+			cellBgColor = selectBgColor; // 선택배경색 설정
+		} else {
+			cellBgColor = basicBgColor; // 기본배경색 설정
+		}
+
+		// 색상적용
+		for(var j=0; j<tableCellLength; j++) {
+			tableRef.rows[i].cells[j].style.backgroundColor = cellBgColor; // 설정
+		}
+	}
+	return true;
+}
+
+/************************************************************************
+함수명 : fn_open_popup
+설 명 : 팝업을 띄운다.
+인 자 : url(URL주소)/popupwidth(가로)/popupheight(높이)
+사용법 : fn_open_popup( url, popupwidth, popupheight )
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_open_popup( url, popupwidth, popupheight )
+{		
+	var Top = (window.screen.height - popupheight) / 2;
+	var Left = (window.screen.width - popupwidth) / 2; 
+	if (Top < 0) Top = 0;
+	if (Left < 0) Left = 0;
+	var Feature = "fullscreen=no,toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=no,resizable=yes,left=" + Left + ",top=" + Top + ",width=" + popupwidth + ",height=" + popupheight;
+	
+	window.open(url , 'POPUP' , Feature);
+}
+
+/************************************************************************
+함수명 : fn_open_popupScroll
+설 명 : 팝업을 띄운다.
+인 자 : url(URL주소)/popupwidth(가로)/popupheight(높이)
+사용법 : fn_open_popup( url, popupwidth, popupheight )
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_open_popupScroll( url, popupwidth, popupheight )
+{		
+	var Top = (window.screen.height - popupheight) / 2;
+	var Left = (window.screen.width - popupwidth) / 2; 
+	if (Top < 0) Top = 0;
+	if (Left < 0) Left = 0;
+	var Feature = "fullscreen=no,toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=yes,resizable=yes,left=" + Left + ",top=" + Top + ",width=" + popupwidth + ",height=" + popupheight;
+	
+	window.open(url , 'POPUP', Feature);	
+}
+
+/************************************************************************
+함수명 : fn_open_popupTarget
+설 명 :  팝업을 띄운다.(폼submit용)
+인 자 : url(URL주소)/popupwidth(가로)/popupheight(높이)/form targetId
+사용법 : fn_open_popup( url, popupwidth, popupheight )
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_open_popupTarget(url, popupwidth, popupheight, targetId){
+	var Top = (window.screen.height - popupheight) / 2;
+	var Left = (window.screen.width - popupwidth) / 2; 
+	if (Top < 0) Top = 0;
+	if (Left < 0) Left = 0;
+	var Feature = "fullscreen=no,toolbar=no,location=no,directories=no,status=no,menubar=no,scrollbars=no,resizable=yes,left=" + Left + ",top=" + Top + ",width=" + popupwidth + ",height=" + popupheight;
+	
+	window.open(url , targetId, Feature);
+}
+
+/************************************************************************
+함수명 : fn_open_popup
+설 명 : 모달리스 팝업을 띄운다.
+인 자 : url(URL주소)/popupwidth(가로)/popupheight(높이)
+사용법 : fn_open_popup( url, popupwidth, popupheight )
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_open_modalPopup( url, popupwidth, popupheight )
+{		
+	var Top = (window.screen.height - popupheight) / 2;
+	var Left = (window.screen.width - popupwidth) / 2; 
+	if (Top < 0) Top = 0;
+	if (Left < 0) Left = 0;
+	
+	var Feature ="dialogWidth:"+popupwidth+"px;dialogHeight:"+popupheight+"px;status=no;scroll=yes;";
+	var ret = window.showModalDialog(url , '산림복지서비스이용권지원시스템', Feature);
+	return ret;
+}
+
+/************************************************************************
+함수명 : fn_get_client_width
+설 명 : 클라이언트 화면의 넓이를 반환합니다.  
+인 자 : null
+사용법 : fn_get_client_width()
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_get_client_width() {   
+  var w = 0;   
+  if(_common.browserName == 'opera' && _common.browserVers < 7) w = window.innerWidth;   
+  else if(document.compatMode == 'CSS1Compat' && _common.browserName != 'opera' && document.documentElement && document.documentElement.clientWidth)   
+    w = document.documentElement.clientWidth;   
+  else if(document.body && document.body.clientWidth)   
+    w = document.body.clientWidth;   
+  else if(isDefined(window.innerWidth,window.innerHeight,document.height)) {   
+    w = window.innerWidth;   
+    if(document.height>window.innerHeight) w -= 16;   
+  }   
+  return w;   
+}   
+  
+/************************************************************************
+함수명 : fn_get_client_height
+설 명 : 클라이언트 화면의 높이를 반환합니다.  
+인 자 : null
+사용법 : fn_get_client_height()
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_get_client_height() {   
+  var h = 0;   
+  if(_common.browserName == 'opera' && _common.browserVers < 7) w = window.innerHeight;   
+  else if(document.compatMode == 'CSS1Compat' && _common.browserName != 'opera' && document.documentElement && document.documentElement.clientHeight) {   
+    h = document.documentElement.clientHeight;   
+  }else if(document.body && document.body.clientHeight) {   
+    h = document.body.clientHeight;   
+  }else if(isDefined(window.innerWidth,window.innerHeight,document.width)) {   
+    h = window.innerHeight;   
+    if(document.width>window.innerWidth) h -= 16;   
+  }   
+  return h;   
+}   
+
+/************************************************************************
+함수명 : fn_get_body_width
+설 명 : BODY의 넓이를 반환합니다.  
+인 자 : null
+사용법 : fn_get_body_width()
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_get_body_width() {   
+  var cw = fn_get_client_width();   
+  var sw = window.document.body.scrollWidth;   
+  return cw > sw ? cw:sw;   
+}   
+  
+/************************************************************************
+함수명 : fn_get_body_height
+설 명 : BODY의 높이를 반환합니다.  
+인 자 : null
+사용법 : fn_get_body_height()
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_get_body_height() {   
+  var ch = fn_get_client_height;   
+  var sh = window.document.body.scrollHeight;   
+  return ch > sh ? ch:sh;   
+}   
+
+/************************************************************************
+함수명 : fn_get_body_height
+설 명 : 쿠키 값을 얻습니다.
+인 자 : name(쿠키명)
+사용법 : fn_get_cookie(쿠키명)
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_get_cookie(name) {   
+  var value=null, search=name+"=";   
+  if (document.cookie.length > 0) {   
+    var offset = document.cookie.indexOf(search);   
+    if (offset != -1) {   
+      offset += search.length;   
+      var end = document.cookie.indexOf(";", offset);   
+      if (end == -1) end = document.cookie.length;   
+      value = unescape(document.cookie.substring(offset, end));   
+    }   
+  }   
+  return value;   
+}   
+  
+/************************************************************************
+함수명 : fn_delete_cookie
+설 명 : 쿠키를 삭제합니다.
+인 자 : name(쿠키명)
+사용법 : fn_delete_cookie(쿠키명)
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_delete_cookie(name,path) {   
+  if(fn_get_cookie(name)) {   
+    document.cookie = name + '=' + '; path=' + ((!path) ? '/':path) + '; expires=' + new Date(0).toGMTString();   
+  }   
+}   
+  
+/************************************************************************
+함수명 : fn_set_cookie
+설 명 : 쿠키를 생성합니다.
+인 자 : name(쿠키명),value(값),expire(시간),path(경로)
+사용법 : fn_set_cookie(쿠키명,값[,시간[,경로]])
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_set_cookie(name,value,expire,path) {   
+  document.cookie = name + '=' + escape(value) + ((!expire) ? '':('; expires=' + expire.toGMTString())) + '; path=' + ((!path) ? '':path);   
+}   
+
+/**
+ * 현재날짜를 yyyy-mm-dd 형식으로 반환
+ * @returns
+ */
+function fn_comm_getyyyyMMdd(){
+	return fn_date_yyyymmdd(new Date());
+}
+
+/**
+ * 현재날짜를 yyyy-mm 형식으로 반환
+ * @returns
+ */
+function fn_comm_getyyyyMM(){
+	return fn_date_yyyymm(new Date());
+}
+/**
+ * 현재날짜를 yyyy-01-01 형식으로 반환
+ * @returns
+ */
+function fn_comm_getyyyy(){
+	return fn_date_yyyy(new Date());
+}
+
+function fn_comm_getCurrentMm(date) {
+	var d = new Date(date);
+	var yyyy = d.getFullYear();
+	var MM = d.getMonth()+1;
+	var dd = d.getDate();
+	var hh = d.getHours();
+	var mm = d.getMinutes();
+	var ss = d.getSeconds();
+	return (yyyy + '-' + fn_date_addzero(MM));
+}
+
+
+/************************************************************************
+함수명 : fn_date_yyyymmdd
+설 명 : Date 개체를 입력받아 yyyy-MM-dd 형식으로 반환
+인 자 : date(값)
+사용법 : fn_date_yyyymmdd(date)
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_date_yyyymmdd(date) {
+ var d = new Date(date);
+ var yyyy = d.getFullYear();
+ var MM = d.getMonth()+1;
+ var dd = d.getDate();
+ var hh = d.getHours();
+ var mm = d.getMinutes();
+ var ss = d.getSeconds();
+ return (yyyy + '-' + fn_date_addzero(MM) + '-' + fn_date_addzero(dd));
+}
+
+/************************************************************************
+함수명 : fn_date_yyyymm
+설 명 : Date 개체를 입력받아 yyyy-MM 형식으로 반환
+인 자 : date(값)
+사용법 : fn_date_yyyymm(date)
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_date_yyyymm(date) {
+	var d = new Date(date);
+	var yyyy = d.getFullYear();
+	var MM = d.getMonth()+1;
+	var dd = d.getDate();
+	var hh = d.getHours();
+	var mm = d.getMinutes();
+	var ss = d.getSeconds();
+	return (yyyy + '-' + fn_date_addzero(MM));
+}
+/************************************************************************
+함수명 : fn_date_yyyy
+설 명 : Date 개체를 입력받아 yyyy-01-01 형식으로 반환
+인 자 : date(값)
+사용법 : fn_date_yyyy(date)
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_date_yyyy(date) {
+	var d = new Date(date);
+	var yyyy = d.getFullYear();
+	return (yyyy + '-01-01');
+}
+/************************************************************************
+함수명 : fn_date_addzero
+설 명 : 자리수가 10이 안되면 0을 붙임 yyyy-mm-dd 용
+인 자 : n(값)
+사용법 : fn_date_addzero(n)
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_date_addzero(n) {
+ return n < 10 ? "0" + n : n;
+}
+
+/**
+ * String(YYYYMMDD)를 Date 형태로 변환한다.
+ * @param date
+ * @returns {Date}
+ */
+function fn_comm_setDate(date){
+	var year = date.substring(0,4);
+	var month = date.substring(4,6);
+	var day = date.substring(6,8);
+	return new Date(year,month,day);
+}
+
+/**
+ * String(YYYYMMDD)를 YYYY-MM-DD 형태로 변환한다.
+ * @param date
+ * @returns {Date}
+ */
+function fn_comm_setDate_yyyymmdd(date){
+	var year = date.substring(0,4);
+	var month = date.substring(4,6);
+	var day = date.substring(6,8);
+	return year+'-'+month+'-'+day;
+}
+
+/**
+ * String(YYYYMMDD)를 YYYY-MM-DD 형태로 변환한다.
+ * @param date
+ * @returns {Date}
+ */
+function fn_comm_setDate_yyyymmdd2(date){
+	var year = date.substring(0,4);
+	var month = date.substring(4,6);
+	var day = date.substring(6,8);
+	return year+'.'+month+'.'+day;
+}
+
+/************************************************************************
+함수명 : fn_diff_yyyymmdd
+설 명 : YYYY-MM-DD 형식의 두날짜의 일차이를 반환한다.
+인 자 : date1(비교할날짜), date2(비교할날짜)
+사용법 : fn_diff_yyyymmdd(date1, date2)
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_diff_yyyymmdd(date1,date2){
+    var sd = date1.split("-"); 
+    var ed = date2.split("-");
+    var sdate, edate;
+    
+    if (sd.length > 1) {
+    	sdate = new Date(sd[0],sd[1],sd[2]);
+    } else {
+    	if (date1.length == 8) {
+    		sdate = new Date(date1.substring(0, 4),date1.substring(4, 6),date1.substring(6));
+    	} else {
+    		alert("날짜 형식을 확인하세요.");
+    		return -1;
+    	}
+    }
+    if (ed.length > 1) {
+    	edate = new Date(ed[0],ed[1],ed[2]);
+    } else {
+    	if (date2.length == 8) {
+    		edate = new Date(date2.substring(0, 4),date2.substring(4, 6),date2.substring(6));
+    	} else {
+    		alert("날짜 형식을 확인하세요");
+    		return -1;
+    	}
+    }
+    
+    return (edate - sdate)/86400000; 
+}
+
+/************************************************************************
+함수명 : fn_diff_yyyymmdd2
+설 명 : YYYYMMDD 형식의 두날짜의 일차이를 반환한다.
+인 자 : date1(비교할날짜), date2(비교할날짜)
+사용법 : fn_diff_yyyymmdd2(date1, date2)
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_diff_yyyymmdd2(date1,date2){
+    var sd = date1.split("-"); 
+    var ed = date2.split("-");
+    var sdate, edate;
+
+    if (sd.length > 1) {
+    	sdate = new Date(sd[0],sd[1],sd[2]);
+    } else {
+    	if (date1.length == 8) {
+    		sdate = new Date(date1.substring(0, 4),date1.substring(4, 6),date1.substring(6));
+    	} else {
+    		alert("날짜 형식을 확인하세요.");
+    		return -1;
+    	}
+    }
+    if (ed.length > 1) {
+    	edate = new Date(ed[0],ed[1],ed[2]);
+    } else {
+    	if (date2.length == 8) {
+    		edate = new Date(date2.substring(0, 4),date2.substring(4, 6),date2.substring(6));
+    	} else {
+    		alert("날짜 형식을 확인하세요");
+    		return -1;
+    	}
+    }
+    
+    return (edate - sdate)/86400000; 
+}
+
+/************************************************************************
+함수명 : fn_diff_yyyymmdd
+설 명 : DATE객체 형식의 두날짜의 월차이를 반환한다.
+인 자 : date1(비교할날짜), date2(비교할날짜)
+사용법 : fn_comm_getMonthInterval(date1, date2)
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_getMonthInterval(date1, date2){
+	const d1 = new Date(date1);
+	const d2 = new Date(date2);
+	var year = d2.getFullYear()- d1.getFullYear();
+	var month = d2.getMonth()- d1.getMonth();
+	//var day = date2.getDate()- date1.getDate();
+	return (year * 12 + month);
+}
+
+/************************************************************************
+함수명 : fn_comm_checkedRadio
+설 명 : 해당 value 값에 맞는 라디오박스를 체크한다.
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_checkedRadio(value) {
+	$("input:radio[value='"+value+"']").attr("checked","checked");  
+}
+
+/************************************************************************
+함수명 : fn_comm_btnClose
+설 명  : Element 클릭하면 현재팝업을 닫는다.
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_btnClose(clickId) {
+	$("#" + clickId).click(function(){
+		self.close();
+	});
+}
+
+/************************************************************************
+함수명 : fn_comm_spaceAutoReplace
+설 명  : Element value 값의 공백을 자동삭제한다.
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_spaceAutoReplace(textId){
+	$("." + textId).each( function(e) {
+		$(this).blur( function() {
+			if ($(this).val().match(/\s/g) != null && $(this).val().length != 0 ) {
+				alert("공백은 입력할 수 없습니다.");
+				$(this).val( $(this).val().replace(/\s/g, "") );
+			}
+		});
+	});
+}
+
+/************************************************************************
+함수명 : fn_comm_numberTrueFalse
+설 명  : Element value 값에 숫자이외의 문자열을 입력하면 메세지 처리 후 자동삭제한다.
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_numberTrueFalse(textId){
+	$("." + textId).each( function(e) {
+		$(this).blur( function() {
+			if ($(this).val().match(/[^0-9]/g) != null) {
+				alert("숫자만 입력 가능 합니다.");
+				$(this).val( $(this).val().replace(/[^0-9]/g, '') );
+			}
+		});
+	});
+}
+
+/************************************************************************
+함수명 : fn_comm_KoreanTrueFalse
+설 명  : Element value 값에 한글이외의 문자열을 입력하면 메세지 처리 후 자동삭제한다.
+수정일   수정자    수정내용
+------ ------ -------------------
+ ************************************************************************/
+function fn_comm_KoreanTrueFalse(textId){
+	$("." + textId).each( function(e) {
+		$(this).blur( function() {
+			if ($(this).val().match(/[^ㄱ-ㅎ가-힣]/g) != null) {
+				alert("한글만 입력 가능 합니다.");
+				$(this).val( $(this).val().replace(/[^ㄱ-ㅎ가-힣]/g, '') );
+			}
+		});
+	});
+}
+
+/************************************************************************
+함수명 : fn_comm_EnglishTrueFalse
+설 명  : Element value 값에 영문이외의 문자열을 입력하면 메세지 처리 후 자동삭제한다.
+수정일   수정자    수정내용
+------ ------ -------------------
+ ************************************************************************/
+function fn_comm_EnglishTrueFalse(textId){
+	$("." + textId).each( function(e) {
+		$(this).blur( function() {
+			if ($(this).val().match(/[^a-zA-Z]/g) != null) {
+				alert("영문만 입력 가능 합니다.");
+				$(this).val( $(this).val().replace(/[^a-zA-Z]/g, '') );
+			}
+		});
+	});
+}
+
+/************************************************************************
+함수명 : fn_comm_EnglishTrueFalse1
+설 명  : Element value 값에 영문+공백 이외의 문자열을 입력하면 메세지 처리 후 자동삭제한다.
+수정일   수정자    수정내용
+------ ------ -------------------
+ ************************************************************************/
+function fn_comm_EnglishTrueFalse1(textId){
+	$("." + textId).each( function(e) {
+		$(this).blur( function() {
+			if ($(this).val().match(/[^a-zA-Z]+\s/g) != null) {
+				alert("영문만 입력 가능 합니다.");
+				$(this).val( $(this).val().replace(/[^a-zA-Z]/g, '') );
+			}
+		});
+	});
+}
+
+/************************************************************************
+함수명 : fn_comm_EnglishNumTrueFalse
+설 명  : Element value 값에 영문, 숫자이외의 문자열을 입력하면 메세지 처리 후 자동삭제한다.
+수정일   수정자    수정내용
+------ ------ -------------------
+ ************************************************************************/
+function fn_comm_EnglishNumTrueFalse(textId){
+	$("." + textId).each( function(e) {
+		$(this).blur( function() {
+			if ($(this).val().match(/[^a-zA-Z0-9]/g) != null) {
+				alert("영문 또는 숫자만 입력 가능 합니다.");
+				$(this).val( $(this).val().replace(/[^a-zA-Z0-9]/g, '') );
+			}
+		});
+	});
+}
+/************************************************************************
+함수명 : fn_comm_chkfield
+설 명  : 초과된 문자열의 첫번째 인덱스를 가져옴
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_indexFixValue(str, maxByte) {
+	var idx		= 0;
+	var bytes	= 0;
+
+	for(var i = 0; i < str.length; i++) {
+		bytes += (str.charCodeAt(i) > 128) ? 2 : 1;
+		if(bytes > maxByte) {
+			idx = i;
+			break;
+		}
+	}
+	return idx;
+}
+/************************************************************************
+함수명 : fn_comm_moveToPage
+설 명  : JSP Page 이동
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_moveToPage(pagePath) {
+    var targetUtl;
+    if(!fn_comm_chkfield(pagePath)){
+        pagePath = "/biz/main/main";
+    }
+	targetUtl = "/moveToPage.do?link=" + pagePath;
+	location.href = targetUtl;
+}
+/************************************************************************
+함수명 : fn_comm_moveToProc
+설 명  : 서비스 JSP Page 이동
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_moveToProc(procNm) {
+    if(!fn_comm_chkfield(procNm)){
+        procNm = "/main/main.do";
+    }
+    
+	location.href = procNm;
+}
+/************************************************************************
+함수명 : fn_comm_chkfield
+설 명  : null 이거나 trim() = "" 이면 fase , true
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_chkfield(val) {
+    if(val == null || trionsoft.trim(val) == ""){
+        return false;  
+    }else{
+        return true;
+    }
+}
+/************************************************************************
+함수명 : chr_type
+설 명  : 문자내용 byte 체크
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function chr_type(obj, maxByte){
+	var str = obj.value;
+	var idx	= fn_comm_indexFixValue(str, maxByte);
+	var strCount = 0;
+ 	var tempStr;
+ 		
+	if ( event.keyCode < 37 || event.keyCode > 40 ){
+	  	for(var i=0; i<obj.value.length; i++){
+			tempStr = obj.value.charAt(i);
+			if(escape(tempStr).length > 4){
+	    		strCount += 2;
+	   		}else{
+	    		strCount += 1 ;
+	   		}
+		}
+	  	
+		$("#commentBytes").text(strCount);
+		if ( strCount > maxByte )	{
+			var msg		= "최대 바이트를 초과하였습니다.\n";
+			    msg	   += "허용바이트 수 : "+ maxByte+"\n";
+				msg	   += "사용바이트 수 : "+ strCount;
+	
+			alert(msg);
+			obj.focus();
+			obj.value = str.substring(0, idx);
+			$("#commentBytes").text(maxByte);
+		}
+	}
+}
+
+function flashMin(){
+	$("#gnb_area").removeClass();
+	$("#gnb_area").addClass("main_gnb_Small");
+}
+function flashMax(){
+	$("#gnb_area").removeClass();
+	$("#gnb_area").addClass("main_gnb_Full");
+}
+
+var isRequiredAsta = function(form) {
+	var astaParent = $(form).find("font[color=red]").parent();
+	var isTrue = true;
+    
+    astaParent.each(function(i){
+	    var asta = $(this).find("font[color=red]").text();
+	      
+	    if( asta =="*" && isTrue){
+	    	var dataField = $(this).next().children().eq(0);
+	    	var tagName = dataField.prop("tagName").toUpperCase();
+	    	
+	    	if ( tagName == "INPUT" || tagName == "TEXTAREA" || tagName == "SELECT"){
+	    		if (dataField.val() == null || dataField.val() == '') {
+					alert($.trim($(this).text().replace("*",""))+" 은(는) 필수 입력값입니다.");
+					dataField.focus();
+					isTrue = false;
+					return;
+	    		}
+	    	}
+	       
+	    }
+    });
+    
+    return isTrue;
+};
+
+/**
+ * String(YYYYMMDD)를 날짜 유효성을 체크한다.
+ * 
+ * @param date
+ * @returns boolean
+ */
+function fn_comm_validDate(iDate){
+
+	if( iDate.length != 8 ) {
+		return false;
+	}
+
+	oDate = new Date(iDate.substring(0, 4), parseInt(iDate.substring(4, 6),'10') - 1, iDate.substring(6));
+//	oDate.setFullYear(iDate.substring(0, 4));
+//	oDate.setMonth(parseInt(iDate.substring(4, 6)) - 1);
+//	oDate.setDate(iDate.substring(6));
+	
+	if( oDate.getFullYear()     != iDate.substring(0, 4) 
+	     || oDate.getMonth() + 1 != iDate.substring(4, 6) 
+	     || oDate.getDate()      != iDate.substring(6) ) {
+
+		return false;
+	}
+	return true;
+}
+/**
+ * String(YYYYMM)를 날짜 유효성을 체크한다.
+ * 
+ * @param date
+ * @returns boolean
+ */
+function fn_comm_validYm(iDate){
+
+	if( iDate.length != 6 ) {
+		return false;
+	}
+
+	oDate = new Date(iDate.substring(0, 4), parseInt(iDate.substring(4, 6),'10') - 1, '06');
+	if( oDate.getFullYear()     != iDate.substring(0, 4) 
+	     || oDate.getMonth() + 1 != iDate.substring(4, 6)) {
+
+		return false;
+	}
+	return true;
+}
+
+/*******************************************************************************
+ * 함수명 : fn_comm_replaceStr 설 명 : 문자열(str)의 특정문자열(str1)을 지정문자열(str2)로 모두치환한다. 인
+ * 자 : str(문자열) 사용법 : fn_comm_replaceStr( str, str1, str2 ) 
+ * 수정일 수정자 수정내용 ------ ------ -------------------
+ ******************************************************************************/
+function fn_comm_replaceStr( str, str1, str2 ){
+ var temp_str = $.trim(str);
+ temp_str = temp_str.replace(eval("/" + str1 + "/gi"), str2);
+ return temp_str;
+}
+/*암호화 펑션*/
+function AES_Encode(plain_text, key)
+{
+    GibberishAES.size(128);	
+    return GibberishAES.aesEncrypt(plain_text, key);
+}
+
+/*ajax 데이터 넘겨받기*/
+function fnSelectKey(callback_SelectKey)
+{
+	var url = "/comm/getSecretKeyAjax.do";
+	trionsoft.ajaxCall(url,
+			null,
+			null,
+			"json",
+			false,
+			null,
+			null,
+			callback_SelectKey);
+	
+}
+
+/*ajax 데이터 넘겨받기*/
+function fnSelectKeyAsync(callback_SelectKey)
+{
+	var url = "/comm/getEncString.do";
+	trionsoft.ajaxCall(url,
+			null,
+			null,
+			"json",
+			false,
+			null,
+			null,
+			callback_SelectKey
+			,false);
+	
+}
+
+/*ajax 암포화 된 데이터 넘겨받기*/
+function getEncData(dataString) {
+	return $.ajax({
+		url: '/comm/getEncString.do',
+		type: 'POST',
+		dataType: 'json',
+		cache: false,
+		data: {
+			dataString: dataString
+		}
+	});
+}
+
+/*주민번호 db암호화*/
+function getEncryptIhidnum(dataString) {
+	return $.ajax({
+		url: '/comm/getEncryptIhidnum.do',
+		type: 'POST',
+		dataType: 'json',
+		cache: false,
+		data: {
+			dataString: dataString
+		}
+	});
+}
+
+/*Replace All 프로퍼티 추가*/
+String.prototype.replaceAll = function(org, dest) {
+    return this.split(org).join(dest);
+}
+
+/**
+ * 엑셀다운로드 호출
+ * @param form
+ * @returns url
+ */
+function fn_excelDown(frm, url){
+	if(confirm("조회한 내역을 엑셀 다운로드하시겠습니까?")){
+        frm.action = url;
+        frm.submit();
+	}
+}
+/**
+ * 파일 용량 체크
+ */
+function validationFileSize(id){
+	if(checkBrowser()){
+		return validateFileSizeOther(id);
+	}
+	return true;
+}
+/**
+ * 브라우저체크
+ */
+function checkBrowser(){
+	var agent = navigator.userAgent.toLowerCase();
+	if (agent.indexOf("msie 9.") != -1) {
+		return false;
+	}
+	return true;
+}
+/**
+ * ie 10, edge, chrome,firefox,safari
+ */		
+var maxSize = 20;
+function validateFileSizeOther(id){
+	var fileObj = document.getElementById(id);
+	var size = fileObj.files[0].size;
+	if(size > maxSize *1024 * 1024){
+		return false;
+	}
+	return true;
+}
+
+/**
+ * 증빙자료 파일체크
+ */
+function fnAtchFileCheck(id)
+{
+	var ext = $("#"+id).val().split('.').pop().toLowerCase();
+
+	if ($.inArray(ext, ['pdf','jpg']) == -1) {
+    	alert('pdf, jpg 파일만 업로드 할수 있습니다.');
+		return false;
+    }
+    
+    if(!validationFileSize(id)){
+		alert('증빙자료의 용량이 '+maxSize+'MB가 초과합니다.');
+    	return false;
+    }
+    
+    return true;
+}
+
+/**
+ * TAB 이동
+ */
+function fn_onNormalTab(frm,url) {
+	$("#"+frm).attr("action",url).submit();
+}
+
+/**
+ * 증빙자료 이미지 파일체크
+ */
+function fnAtchFileCheckImage(id)
+{
+	var ext = $("#"+id).val().split('.').pop().toLowerCase();
+
+	if ($.inArray(ext, ['jpg','jpeg','png','gif']) == -1) {
+    	alert('jpg, jpeg, png, gif 파일만 업로드 할수 있습니다.');
+		return false;
+    }
+    
+    if(!validationFileSize(id)){
+		alert('증빙자료의 용량이 '+maxSize+'MB가 초과합니다.');
+    	return false;
+    }
+    
+    return true;
+}
+
+/**
+ * 증빙자료 이미지, pdf 파일체크
+ */
+function fnAtchFileCheckImageAndPdf(id)
+{
+	var ext = $("#"+id).val().split('.').pop().toLowerCase();
+
+	if ($.inArray(ext, ['pdf','jpg','jpeg','png','gif']) == -1) {
+    	alert('pdf, jpg, jpeg, png, gif 파일만 업로드 할수 있습니다.');
+		return false;
+    }
+    
+    if(!validationFileSize(id)){
+		alert('증빙자료의 용량이 '+maxSize+'MB가 초과합니다.');
+    	return false;
+    }
+    
+    return true;
+}
+
+/**
+ * 사용기관 증빙자료 파일체크
+ */
+function fnOrganAtchFileCheck(id)
+{
+	var ext = $("#"+id).val().split('.').pop().toLowerCase();
+
+	if ($.inArray(ext, ['jpg','jpeg','png','pdf','hwp','xls','xlsx', 'mp3']) == -1) {
+    	alert('jpg, jpeg, png, pdf, hwp, xls, xlsx, mp3 파일만 업로드 할수 있습니다.');
+		return false;
+    }
+    
+    if(!validationFileSize(id)){
+		alert('증빙자료의 용량이 '+maxSize+'MB가 초과합니다.');
+    	return false;
+    }
+    
+    return true;
+}
+
+/**
+ * 증빙자료 파일체크
+ */
+function fnAtchFileCheckPdf(id)
+{
+	var ext = $("#"+id).val().split('.').pop().toLowerCase();
+
+	if ($.inArray(ext, ['pdf']) == -1) {
+    	alert('PDF 파일만 업로드할 수 있습니다.');
+		return false;
+    }
+    
+    if(!validationFileSize(id)){
+		alert('증빙자료의 용량이 '+maxSize+'MB가 초과합니다.');
+    	return false;
+    }
+    
+    return true;
+}
+
+
+//게시판 첨부파일 확장자 및 사이즈 체크
+function fnFileCheck(file,gubn)
+{
+	var chkFile = file.files[0];
+	
+	var fileValue = chkFile.name;
+	var reg;
+	var reg_ext;
+	
+	if(fileValue != "")
+	{
+		//File 확장자 체크 (소문자로 치환하여 확인-2022.04.21)
+		var fileExt = fileValue.substring(fileValue.lastIndexOf(".") + 1).toLowerCase();
+		switch(gubn){
+			case 'ref': 
+				reg = /gif|jpg|jpeg|png|pdf|hwp|ppt|pptx|xls|xlsx|ai|zip|mp3/i;
+				reg_ext = 'gif, jpg, jpeg, png, pdf, hwp, ppt, pptx, xls, xlsx, ai, zip, mp3';				
+				break;
+			case 'org': 
+				reg = /jpg|jpeg|png|pdf|hwp|ppt|pptx|xls|xlsx|mp3/i;
+				reg_ext = 'jpg, jpeg, png, pdf, hwp, ppt, pptx, xls, xlsx, mp3';	
+				break;
+			case 'orgBoard': 
+				reg = /jpg|jpeg|png|pdf|hwp|ppt|pptx|xls|xlsx|mp3/i;
+				reg_ext = 'jpg, jpeg, png, pdf, hwp, ppt, pptx, xls, xlsx, mp3';	
+				break;
+			case 'bizInquiry': 
+				reg = /jpg|jpeg|pdf|hwp|hwpx|ppt|pptx|xls|xlsx|mp3|txt/i;
+				reg_ext = 'jpg, jpeg, pdf, hwp, hwpx, ppt, pptx, xls, xlsx, mp3, txt';	
+				break;
+			default:
+				//reg = /gif|jpg|jpeg|png|pdf|hwp|xls|xlsx/i;
+	  		    //reg_ext = 'gif, jpg, jpeg, png, pdf, hwp, xls, xlsx';
+				reg = /jpg|jpeg|pdf|hwp|ppt|pptx|xls|xlsx|mp3/i;
+				reg_ext = 'jpg, jpeg, pdf, hwp, ppt, pptx, xls, xlsx, mp3';
+	  		    break;
+		}
+		if(!reg.test(fileExt))
+		{
+				alert("첨부파일은 "+reg_ext+"로 된 파일만 가능합니다.");
+				return false;
+		}
+	
+		//File size 체크
+		var maxSize = 50;
+	    var fileSize = 0;
+		var browser = navigator.appName;
+		
+		var agent = navigator.userAgent.toLowerCase();
+		if (agent.indexOf("msie 9.") != -1) {
+			return false;
+		}else{
+			fileSize = chkFile.size;
+			if(fileSize > maxSize * 1024 * 1024){
+				alert("첨부파일 사이즈는 " + maxSize + "MB 이내로 등록 가능합니다.");
+			    return false;
+		    }
+		}
+		return true;
+	}
+}
+
+/**
+ * 법인인증 결과 return
+ */		
+function fnValidCertBid(response, statusText) {
+	var returnFlag = false;
+	var returnValue = response.data.RETURN_VALUE;
+	
+	if (returnValue == "0") {
+		var returnCode = response.data.RETURN_CODE;
+		var statusCode = response.data.STATUS_CODE;
+		var msg = "";
+
+		if (returnCode == "01" || returnCode == "02") {
+
+			if (statusCode == "1") {
+				msg = "인증에 성공하였습니다.";
+				returnFlag = true;
+			}
+			else
+			{
+				msg = "다음과 같은 이유로 인증에 실패하였습니다.";
+				
+				if (statusCode == "0")
+					msg = msg + " [정보없음]";
+				else if (statusCode == "6")
+					msg = msg + " [부도]";
+				else if (statusCode == "7")
+					msg = msg + " [휴업]";
+				else if (statusCode == "8")
+					msg = msg + " [폐업]";
+				else if (statusCode == "9")
+					msg = msg + " [기타]";
+				
+				msg = msg + "\n사업자등록번호를 확인해주세요.";
+			}
+		}
+		else if (returnCode == "03")
+			msg = "기업명 미보유. 사업자등록번호를 확인해주세요.";
+		else if (returnCode == "04")
+			msg = "인증 시스템오류. 잠시후 다시 시도해주세요.";
+		else
+			msg = "인증결과코드 [" + returnCode + "]";
+		
+	} else {
+		msg = "사업자인증에 실패하였습니다.";
+	}
+	
+	alert(msg);
+	return returnFlag;
+}
+
+/**
+ * 기관유형상세 코드 호출
+ */
+function fnOrganCateSubCodeList(codeId, selectId) {
+	$("#codeId").val(codeId);
+	trionsoft.ajaxCall("/comm/getCommonCodeListAjax.do"
+						,$("#frm")
+						,null
+						,"json"
+						,false
+						,null
+						,selectId
+						,callback_organCateSubCodeAction);
+}
+var callback_organCateSubCodeAction = function(response, statusText, selectId) {
+	var arrayData = selectId.split("/");
+	var selectId = arrayData[0];
+	var returnData = arrayData[1];
+	var vOrganCate = $("#organCate").val();
+	if(selectId == "searchOrganCateSub") {
+		vOrganCate = $("#searchOrganCate").val();
+	}else {
+		vOrganCate = $("#organCate").val();		
+	}
+	var vOrganCateSub = ($("#selectedOrganCateSub").length == 0) ? '' : $("#selectedOrganCateSub").val();
+	
+	var searchDigitYn = $('#searchDigitYn').val();
+	
+	$("#" + selectId + " > option").remove().end();
+	if($("#callPage").length != 0 && $("#callPage").val() == "organList") {
+		//어드민 사용기관 정보에서 호출시
+		if($("#selectedOrganCateSub").length != 0 && $("#selectedOrganCateSub").val() != 'ALL'){
+			$("#" + selectId).append("<option value='ALL'>전체</option>");
+			returnData = $("#selectedOrganCateSub").val();
+		} else {
+			$("#" + selectId).append("<option value='ALL' selected>전체</option>");
+			returnData = 'ALL';
+		}
+	}else {
+		$("#" + selectId).append("<option value=''>선택하세요</option>");
+	}
+	
+	
+	for ( var i = 0; i < response.data.length; i++) {
+		if (vOrganCate == "100") {
+			if (response.data[i].CODE_VALUE.substring(0,1) == "1") {
+				if(returnData == response.data[i].CODE_VALUE){
+					if(searchDigitYn == 'Y') {
+						if(response.data[i].CODE_GRP == 'D'){
+							$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_NM+"</option>");
+						}
+					} else {
+						$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_NM+"</option>");
+					}
+				}else{
+					if(searchDigitYn == 'Y') {
+						if(response.data[i].CODE_GRP == 'D'){
+							$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");
+						}
+					} else {
+						$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");
+					}
+				}
+			}
+		} else if (vOrganCate == "200") {
+			if (response.data[i].CODE_VALUE.substring(0,1) == "2") {
+				if(returnData == response.data[i].CODE_VALUE){
+					if(searchDigitYn == 'Y') {
+						if(response.data[i].CODE_GRP == 'D'){
+							$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_NM+"</option>");
+						}
+					} else {
+						$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_NM+"</option>");
+					}
+				}else{
+					if(searchDigitYn == 'Y') {
+						if(response.data[i].CODE_GRP == 'D'){
+							$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");
+						}
+					} else {
+						$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");
+					}
+				}
+			}
+		} else if (vOrganCate == "300") {
+			if (response.data[i].CODE_VALUE.substring(0,1) == "3") {
+				if(returnData == response.data[i].CODE_VALUE){
+					if(searchDigitYn == 'Y') {
+						if(response.data[i].CODE_GRP == 'D'){
+							$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_NM+"</option>");
+						}
+					} else {
+						$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_NM+"</option>");
+					}
+				}else{
+					if(searchDigitYn == 'Y') {
+						if(response.data[i].CODE_GRP == 'D'){
+							$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");
+						}
+					} else {
+						$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");
+					}
+				}
+			}
+		}
+	}
+};
+/**
+ * 기관유형상세 코드 호출
+ */
+function fnOrganCateSubCodeListR(codeId, selectId) {
+	$("#codeId").val(codeId);
+	trionsoft.ajaxCall("/comm/getCommonCodeListAjax.do"
+						,$("#frm")
+						,null
+						,"json"
+						,false
+						,null
+						,selectId
+						,callback_organCateSubCodeRAction);
+}
+var callback_organCateSubCodeRAction = function(response, statusText, selectId) {
+	var arrayData = selectId.split("/");
+	var selectId = arrayData[0];
+	var returnData = arrayData[1];
+	
+	//var organDigitYn = $('input[name=organDigitYn]:checked').val();
+	
+	//var vOrganCate = $('input[name=organCate]:checked').val();
+	var vOrganCate="";
+	if( $("input[name='organCate']").attr("type") == "radio" ) 
+		vOrganCate = $('input[name=organCate]:checked').val();
+	else 
+		vOrganCate  =  $('#organCate').val();
+	
+	$("#" + selectId + " > option").remove().end();
+	$("#" + selectId).append("<option value=''>선택하세요</option>");
+	for ( var i = 0; i < response.data.length; i++) {
+		if (vOrganCate == "100") {
+			if (response.data[i].CODE_VALUE.substring(0,1) == "1") {
+				if(returnData == response.data[i].CODE_VALUE){
+					$("#" + selectId).append("<option data-code-grp ='" + response.data[i].CODE_GRP + "' value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_NM+"</option>");
+				}else{
+					$("#" + selectId).append("<option data-code-grp ='" + response.data[i].CODE_GRP + "' value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");
+				}
+			}
+		} else if (vOrganCate == "200") {
+			if (response.data[i].CODE_VALUE.substring(0,1) == "2") {
+				if(returnData == response.data[i].CODE_VALUE){
+					$("#" + selectId).append("<option data-code-grp ='" + response.data[i].CODE_GRP + "' value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_NM+"</option>");
+				}else{
+					$("#" + selectId).append("<option data-code-grp ='" + response.data[i].CODE_GRP + "' value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");
+				}
+			}
+		} else if (vOrganCate == "300") {
+			if (response.data[i].CODE_VALUE.substring(0,1) == "3") {
+				if(returnData == response.data[i].CODE_VALUE){
+					$("#" + selectId).append("<option data-code-grp ='" + response.data[i].CODE_GRP + "' value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_NM+"</option>");
+				}else{
+					$("#" + selectId).append("<option data-code-grp ='" + response.data[i].CODE_GRP + "' value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");
+				}
+			}
+		}
+	}
+};
+
+/**
+ * 공통코드 호출
+ */
+function fnCommonCodeList(codeId, selectId) {
+	$("#codeId").val(codeId);
+	trionsoft.ajaxCall("/comm/getCommonCodeListAjax.do"
+						,$("#frm")
+						,null
+						,"json"
+						,false
+						,null
+						,selectId
+						,callback_commonCodeAction);
+}
+var callback_commonCodeAction = function(response, statusText, selectId) {
+	var arrayData = selectId.split("/");
+	var selectId = arrayData[0];
+	var returnData = arrayData[1];
+	
+	$("#" + selectId + " > option").remove().end();
+	$("#" + selectId).append("<option value=''>선택하세요</option>");
+	
+	for ( var i = 0; i < response.data.length; i++) {
+		if(returnData == response.data[i].CODE_VALUE){
+			$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_NM+"</option>");
+		}else{
+			$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");
+		}
+	}
+};
+
+function fnCommonCodeDcList(codeId, selectId) {
+	$("#codeId").val(codeId);
+	trionsoft.ajaxCall("/comm/getCommonCodeListAjax.do"
+						,$("#frm")
+						,null
+						,"json"
+						,false
+						,null
+						,selectId
+						,callback_commonCodeDcAction);
+}
+var callback_commonCodeDcAction = function(response, statusText, selectId) {
+	var arrayData = selectId.split("/");
+	var selectId = arrayData[0];
+	var returnData = arrayData[1];
+	
+	$("#" + selectId + " > option").remove().end();
+	$("#" + selectId).append("<option value=''>전체</option>");
+	
+	for ( var i = 0; i < response.data.length; i++) {
+		if(returnData == response.data[i].CODE_VALUE){
+			$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_DC+"</option>");
+		}else{
+			$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_DC+"</option>");
+		}
+	}
+};
+
+
+function fn_agree_keydown2(id,flag,gb){
+	if(event.keyCode == 13 || event.keyCode == 32){
+		event.stopPropagation();
+		if($("#"+id+"Pop").val() != 'Y'){
+			$('#'+id+'ChkY').attr( 'checked', false );
+			alert("내용보기 확인 후 동의 가능합니다. ");
+			return;
+		}else{
+			let check = $('#'+id+'ChkY').attr('checked');
+			$('#'+id+'ChkY').attr( 'checked',  !check);
+		}
+		event.preventDefault();
+	}
+}
+
+function fn_agree_keydown(id,flag,gb){
+	if(event.keyCode == 13 || event.keyCode == 32){
+		if(flag == 'Y'){
+			if($("#"+id+"Pop").val() != 'Y'){
+				alert("내용보기 확인 후 동의 가능합니다. ");
+				if(gb == 'voucher'){
+					$('#'+id+'ChkN').attr( 'checked', true );
+					$('#'+id+'ChkY').attr( 'checked', false );
+				}else if(gb == 'organ' || gb == 'voucherReqReg'){
+					$('#'+id+'N').attr( 'checked', true );
+				}else if(gb == 'mber'){
+					$('#'+id+'ChkN').attr( 'checked', true );
+				}
+				return;
+			}else{
+				if(gb == 'voucher'){
+					$('#'+id+'ChkY').attr( 'checked', true );
+				}else if(gb == 'organ' || gb == 'voucherReqReg'){
+					$('#'+id+'Y').attr( 'checked', true );
+				}else if(gb == 'mber'){
+					$('#'+id+'ChkY').attr( 'checked', true );
+				}
+			}
+		}else{
+			if(gb == 'voucher'){
+				$('#'+id+'ChkN').attr( 'checked', true );
+			}else if(gb == 'organ' || gb == 'voucherReqReg'){
+				$('#'+id+'N').attr( 'checked', true );
+			}else if(gb == 'mber'){
+				$('#'+id+'ChkN').attr( 'checked', true );
+			}
+		}
+	}
+}
+
+function fn_confirm_keydown(id){
+	if(event.keyCode == 13 || event.keyCode == 32){
+		fn_confirm();
+		event.preventDefault();
+	}
+}
+
+function authAccessLog(mberNm,ihidnum,targetUrl) {
+	 //인증 access log
+
+	 //var authGbType =  $(".is-active").val();
+	 var authGbType =  $(":input:radio[name=authGb]:checked").val();
+	 var tmpForm = document.accessForm;
+	 tmpForm.accessMberNm.value = mberNm;
+	 tmpForm.accessIhidnum.value = ihidnum;
+	 tmpForm.accessAuthGbType.value = authGbType;
+	 
+	 
+	 
+	 var url = "/vcReq/authAccessLogAjax.do";
+	 if(targetUrl != null && targetUrl !=  undefined && targetUrl.length > 1){
+		 url= targetUrl; // 패키지가 분리된경우 
+	 }
+	 
+	 var calback = function(response, statusText){};
+	 trionsoft.ajaxCall(url,
+			$("#accessForm"),
+			null,
+			"json",
+			false,
+			null,
+			null,
+			calback,
+			false);
+}
+
+function authAccessResultLog(mberNm,ihidnum,result) {
+
+	//var authGbType =  $(".is-active").val();
+	 var authGbType =  $(":input:radio[name=authGb]:checked").val();
+	 var tmpForm = document.accessForm;
+	 tmpForm.accessMberNm.value = mberNm;
+	 tmpForm.accessIhidnum.value = ihidnum;
+	 tmpForm.accessAuthGbType.value = authGbType;
+	 tmpForm.resultAuthInfo.value = result;
+	 
+	 var url = "/vcReq/authAccessLogAjax.do";
+	 
+	 var calback = function(response, statusText){};
+	 trionsoft.ajaxCall(url,
+			$("#accessForm"),
+			null,
+			"json",
+			false,
+			null,
+			null,
+			calback,
+			false);
+}
+
+function getByteSize(str){
+	let size = 0;
+	for(var idx=0; idx < str.length; idx++){
+		
+		let c = escape(str.charAt(idx));
+		if(c.length ==1){ 
+			size ++;
+		}else if(c.indexOf("%u") !=-1){
+			size+=2;
+		}else if(c.indexOf("%") !=-1){
+			size += c.length/3;
+		}
+	}
+	return size;
+}
+
+function isEmpty(str){
+	let result = false;
+	if(str == 'undefined' || str == null || str.length == 0){
+		result = true;
+	}
+	return result;
+}
+
+function fnUserAccessCnt(type) {
+	
+	$.ajax({
+        type : 'POST',
+        url : "/comm/userAccessCntAjax.do",
+        data : {
+        	accessLogType : type
+        },
+        dataType : "json",
+        success : function (response) {
+        	
+        },
+        error: function (e) {
+        	
+        }
+    });
+}
+
+/**
+ * 새창 열기(팝업x)
+ */
+function openWindowWithPost(url, data) {
+	var form = document.createElement("form");
+    form.target = "_blank";
+    form.method = "POST";
+    form.action = url;
+    form.style.display = "none";
+
+    for(var key in data) {
+        var input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = data[key];
+        form.appendChild(input);
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+}
+
+/**
+ * 페이지 전환
+ */
+function openMainWindowWithPost(url, data) {
+	var form = document.createElement("form");
+	form.target = "_self";
+    form.method = "POST";
+    form.action = url;
+    form.style.display = "none";
+
+    for(var key in data) {
+        var input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = data[key];
+        form.appendChild(input);
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+}
+
+
+function getCurrentDate(){
+    var date = new Date(); // Data 객체 생성
+    var year = date.getFullYear().toString(); // 년도 구하기
+
+    var month = date.getMonth() + 1; // 월 구하기
+    month = month < 10 ? '0' + month.toString() : month.toString(); // 10월 미만 0 추가
+
+    var day = date.getDate(); // 날짜 구하기
+    day = day < 10 ? '0' + day.toString() : day.toString(); // 10일 미만 0 추가
+
+    var hour = date.getHours(); // 시간 구하기
+    hour = hour < 10 ? '0' + hour.toString() : hour.toString(); // 10시 미만 0 추가
+
+    var minites = date.getMinutes(); // 분 구하기
+    minites = minites < 10 ? '0' + minites.toString() : minites.toString(); // 10분 미만 0 추가
+
+    var seconds = date.getSeconds(); // 초 구하기
+    seconds = seconds < 10 ? '0' + seconds.toString() : seconds.toString(); // 10초 미만 0 추가
+
+    return year + month + day + hour + minites + seconds; // yyyymmddhhmmss 형식으로 리턴
+}
+
+function getCurrentDe(){
+    var date = new Date(); // Data 객체 생성
+    var year = date.getFullYear().toString(); // 년도 구하기
+
+    var month = date.getMonth() + 1; // 월 구하기
+    month = month < 10 ? '0' + month.toString() : month.toString(); // 10월 미만 0 추가
+
+    var day = date.getDate(); // 날짜 구하기
+    day = day < 10 ? '0' + day.toString() : day.toString(); // 10일 미만 0 추가
+
+    return year + month + day; // yyyymmdd 형식으로 리턴
+}
+
+/**
+ * 영어 지역 코드를 한글 명칭으로 변환하는 공통 함수
+ * @param {string} engName - 영어 지역명 (예: 'jeju', 'seoul')
+ * @returns {string} 한글 지역명
+ */
+function getRegionKrName(engName) {
+    const regionMap = {
+        'seoul': '서울특별시',
+        'busan': '부산광역시',
+        'daegu': '대구광역시',
+        'incheon': '인천광역시',
+        'gwangju': '광주광역시',
+        'daejeon': '대전광역시',
+        'ulsan': '울산광역시',
+        'sejong': '세종특별자치시',
+        'gyeonggi': '경기도',
+        'gangwon': '강원특별자치도',
+        'chungbuk': '충청북도',
+        'chungnam': '충청남도',
+        'jeonbuk': '전북특별자치도',
+        'jeonnam': '전라남도',
+        'gyeongbuk': '경상북도',
+        'gyeongnam': '경상남도',
+        'jeju': '제주특별자치도'
+    };
+
+    // 값이 있으면 한글명을 반환하고, 없으면 입력받은 값을 그대로 반환합니다.
+    return regionMap[engName] || engName;
+}

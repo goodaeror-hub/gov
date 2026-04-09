@@ -1,0 +1,120 @@
+/*
+ * displayTagAjax.js
+ *
+ * Copyright (c) 2008 Vijay Karthik
+ * Licensed under GPL (GPL-LICENSE.txt) license.
+ */
+
+function enablePagingAjaxed(frmName, divName,tableName)
+{
+	$("#"+tableName+"tbody tr").remove();
+    done=true;
+    var linkData, queryArr, action, qryStr;
+    selector = '.paging a';
+//    selector = '.pagingC>a';
+    changeUsingSelector(frmName, selector, divName, tableName);
+//    
+//    changeUsingSelector(selector, divName, tableName);
+} 
+function changeUsingSelector(frmName, selector, divName, tableName)
+{
+    $("#"+divName+" "+selector).each(function()
+    	    {
+    	        linkData = $(this).attr("href");
+    	        if(linkData != undefined){
+    		        newStr = "JavaScript:doAjax('"+encodeURIComponent(linkData)+"','"+frmName+"','"+divName+"','"+tableName+"');";
+    		        
+    		        $(this).attr("href",newStr);
+    		        $(this).attr("onMouseOver","window.status='Pagination Links have been Ajaxified!!';return false;");
+    		        $(this).attr("onMouseOut","window.status='';return false;");
+    	        }
+    	    });   
+	
+//    $("#"+divName+" "+selector).each(function()
+//    {
+//        linkData = $(this).attr("href");
+//        queryArr = linkData.split("?");
+//        action = queryArr[0];
+//        qryStr = queryArr[1];
+////        newStr = "JavaScript:doAjax('"+action+"','"+qryStr+"','"+divName+"','"+tableName+"');";
+//        newStr = "JavaScript:doAjax('"+encodeURIComponent(linkData)+"','"+divName+"','"+tableName+"');";
+//        $(this).attr("href",newStr);
+//        $(this).attr("onMouseOver","window.status='Pagination Links have been Ajaxified!!';return false;");
+//        $(this).attr("onMouseOut","window.status='';return false;");
+//    });     
+}
+
+function doAjax(url, frmName, divName, tableName, encrypted)
+{
+    var urlArr = url.split("?");
+    var actionUrl = urlArr[0];
+    var qryString = urlArr[1];
+    
+    var dpStr = qryString.split('d-49520-p=')[1];
+	if (dpStr.indexOf('&') != -1) {
+		dpStr = (dpStr.slice(dpStr, dpStr.indexOf('&')));
+	}
+	
+	if(actionUrl == '/admin/org/selectBoardArticleListAjax.do' 
+		|| actionUrl == '/adminSurvey/surveyViewListAjax.do'
+		|| actionUrl == '/adminEvent/eventViewListAjax.do'
+		|| actionUrl == '/adminOrg/actualizeViewListAjax.do'
+		){
+		$("#viewPageIndex").val(dpStr);
+	} else if(actionUrl == '/adminOrgReq/organReqEduPrgrmPlanAjax.do') {
+		$("#eduPageIndex").val(dpStr);
+	} else if(actionUrl == '/adminStore/storeChgListAjax.do') {	// 가맹번호 관리 리스트
+		dpStr = qryString.split('d-148610-p=')[1];
+		if (dpStr.indexOf('&') != -1) {
+			dpStr = (dpStr.slice(dpStr, dpStr.indexOf('&')));
+		}
+		$("#pageIndex").val(dpStr);
+	} else {
+		$("#pageIndex").val(dpStr);
+	}
+	
+	if(actionUrl == '/adminStore/storeChgListAjax.do'){
+		actionUrl = actionUrl + "?d-49520-p="+dpStr+"&d-148610-p="+dpStr;
+	}else{
+		actionUrl = actionUrl + "?d-49520-p="+dpStr;	
+	}
+	
+		
+	trionsoft.ajaxCall(actionUrl,
+			$("#"+frmName+""),
+			$('#divMain'),
+			"html",
+			true,
+			null,
+			null,
+			null);
+}
+
+
+/**
+ * subDiv가 다수일 경우 이름을 바꿔줘야해서 기존 enablePagingAjaxed 함수를 사용하지 못하여 작성함. 
+ * 2021.11.11 by jsa*/
+function enablePagingAjaxedB(frmName, divName, tableName){
+//	$("#"+tableName+" tbody tr").remove();
+//   	done=true;
+   	$("#"+divName+" .paging a").each(function(){
+    	var linkData = $(this).attr("href");
+       	if(linkData != undefined){
+	        newStr = "JavaScript:doAjaxB('"+encodeURIComponent(linkData)+"','"+frmName+"','"+divName+"');";
+   	        $(this).attr("href",newStr);
+   	        $(this).attr("onMouseOver","window.status='Pagination Links have been Ajaxified!!';return false;");
+   	        $(this).attr("onMouseOut","window.status='';return false;");
+		}
+	})
+};
+function doAjaxB(url, frmName, divName)
+{
+	trionsoft.ajaxCall(url,
+			$("#"+frmName+""),
+			$('#'+divName),
+			"html",
+			true,
+			null,
+			null,
+			null);
+}

@@ -1,0 +1,582 @@
+/****************************************************************
+ * 
+ * 파일명 : popup.js
+ * 설  명 : 전자정부 공통서비스 팝업 JavaScript
+ * 
+ *    수정일      수정자     Version        Function 명
+ * ------------    ---------   -------------  ----------------------------
+ *****************************************************************/
+/**********************************************
+ * 함수명 : fn_egov_NormalCalendar
+ * 설  명 : 일반달력 팝업 호출
+ * 인  자 : 사용할 Form 객체, 연월일(yyyy-MM-dd)
+ * 사용법 : fn_egov_NormalCalendar(frm, sDate)
+ * 
+ * 수정일        수정자      수정내용
+ * ------        ------     -------------------
+ */
+function fn_egov_NormalCalendar(frm, sDate, vDate) {
+	var retVal;
+	
+	var varParam = new Object();
+	varParam.sDate = sDate.value;		
+	var openParam = "";
+	var sAppName = navigator.appName ;
+	
+	otherParameters[0] = fn_egov_NormalCalendar.arguments.length;
+	otherParameters[1] = sDate;
+	otherParameters[2] = vDate;
+	
+	if( sAppName.indexOf("Netscape") > -1){
+		openParam = "dialogWidth:275px;dialogHeight:212px;scroll:no;status:no;center:yes;resizable:yes;";
+	} else if(navigator.appVersion.indexOf("MSIE6") > -1||navigator.appVersion.indexOf("MSIE 6") > -1){
+	    openParam = "dialogWidth:289px;dialogHeight:264px;scroll:no;status:no;center:yes;resizable:yes;";
+	} else if(sAppName.indexOf("Microsoft") > -1){
+		openParam = "dialogWidth:280px;dialogHeight:250px;scroll:no;status:no;center:yes;resizable:yes;";
+	}else{
+		openParam = "dialogWidth:275px;dialogHeight:212px;scroll:no;status:no;center:yes;resizable:yes;";
+	}
+	
+	retVal = window.showModalDialog('/comm/goCalendarPopup.do', varParam, openParam);
+	
+	if(retVal){
+		if (otherParameters[0] == 2) {
+			otherParameters[1].value = retVal.sDate;
+		}
+		else{
+			otherParameters[1].value = retVal.sDate; 
+			otherParameters[2].value = retVal.vDate;
+		}
+	}
+}
+function showModalDialogCallback(retVal) {
+	if (retVal) {
+		if (otherParameters[0] == 2) {
+			otherParameters[1].value = retVal.vDate;
+		} else {
+			otherParameters[1].value = retVal.sDate;
+			otherParameters[2].value = retVal.vDate;
+		}
+	}
+}
+/************************************************************************
+함수명 : fn_comm_zipSearchPop
+설 명 : 우편번포 검색 팝업을 띄운다.
+인 자 : vZip1(우편번호필드1), vZip2(우편번호필드2), sAddr(주소필드)
+사용법 : fn_diff_dayMonth(pStartDate,pEndDate,pType)
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_zipFullSearchPop(sZip, vZip1, vZip2, sAddr) {
+	var retVal;
+
+	var url = "/comm/goZipSearchPopup.do";
+	//var url = "/sym/cmm/EgovCcmZipSearchPopup.do";
+	
+	var varParam = new Object();
+	varParam.sZip = vZip1 + vZip2;
+
+	
+	var openParam = "dialogWidth:530px;dialogHeight:420px;scroll:1;status:no;center:yes;resizable:yes;";
+	
+	retVal = window.showModalDialog(url, varParam, openParam);
+	
+	if(retVal) {
+		sZip.value  = retVal.sZip;
+		vZip1.value = retVal.vZip1;
+		vZip2.value = retVal.vZip2;
+		sAddr.value = retVal.sAddr;
+	}
+}
+function fn_comm_zipSearchPop() {
+
+	var url = "/comm/goZipSearchPopup.do";
+	
+	window.open(url,'주소검색','width=630px, height=650px,toolbar=no, scrollbars=no, status=no, resizable=no');
+}
+
+function fn_comm_zipSearchPopParam(argIndex) {
+
+	var url = "/comm/goZipSearchPopup.do?index="+argIndex;
+	
+	window.open(url,'주소검색','width=630px, height=650px,toolbar=no, scrollbars=no, status=no, resizable=no');
+}
+
+function fn_comm_newZipSearchPop(){
+	// 주소검색을 수행할 팝업 페이지를 호출합니다.
+	// 호출된 페이지(jusopopup.jsp)에서 실제 주소검색URL(http://www.juso.go.kr/addrlink/addrLinkUrl.do)를 호출하게 됩니다.
+	var pop = window.open("/comm/goNewZipSearchPopup.do","pop","width=570,height=420, scrollbars=yes, resizable=yes"); 
+}
+
+function fn_comm_newZipSearchPopParam(argIndex){
+	// 주소검색을 수행할 팝업 페이지를 호출합니다.
+	// 호출된 페이지(jusopopup.jsp)에서 실제 주소검색URL(http://www.juso.go.kr/addrlink/addrLinkUrl.do)를 호출하게 됩니다.
+	var pop = window.open("/comm/goNewZipSearchPopup.do?index="+argIndex,"pop","width=570,height=420, scrollbars=yes, resizable=yes"); 
+}
+
+/************************************************************************
+함수명 : fn_comm_zipSearchPop
+설 명 : 우편번포 검색 팝업을 띄운다.
+인 자 : vZip1(우편번호필드1), vZip2(우편번호필드2), sAddr(주소필드), sAcceptAt(직접수령여부)
+사용법 : fn_diff_dayMonth(pStartDate,pEndDate,pType)
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_zipSearchAcceptPop(vZip1, vZip2, sAddr, sAcceptAt) {
+	var retVal;
+
+	var url = "/comm/goZipSearchPopup.do";
+	
+	var varParam = new Object();
+	varParam.sZip = vZip1 + vZip2;
+
+	var openParam = "dialogWidth:530px;dialogHeight:420px;scroll:1;status:no;center:yes;resizable:yes;";
+	
+	retVal = window.showModalDialog(url, varParam, openParam);
+	
+	if(retVal) {
+		vZip1.value = retVal.vZip1;
+		vZip2.value = retVal.vZip2;
+		sAddr.value = retVal.sAddr;
+		sAcceptAt.value = retVal.sAcceptAt;
+	}
+}
+function fn_comm_zipFullSearchAcceptPop(sZip, vZip1, vZip2, sAddr, sAcceptAt) {
+	var retVal;
+	var url = "/comm/goZipSearchPopup.do";
+	
+	var varParam = new Object();
+	varParam.sZip = vZip1 + vZip2;
+
+	
+	var openParam = "dialogWidth:530px;dialogHeight:420px;scroll:1;status:no;center:yes;resizable:yes;";
+	
+	retVal = window.showModalDialog(url, varParam, openParam);
+	
+	if(retVal) {
+		sZip.value  = retVal.sZip;
+		vZip1.value = retVal.vZip1;
+		vZip2.value = retVal.vZip2;
+		sAddr.value = retVal.sAddr;
+		sAcceptAt.value = retVal.sAcceptAt;
+	}
+	acceptCode();
+}
+/************************************************************************
+함수명 : fn_comm_downFile
+설 명 : 파일다운로드/게시판화면이 아닌 다른 페이지에서 사용함
+수정일   수정자    수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_downFile(atchFileId, fileSn){
+	var encId = encodeURIComponent(atchFileId);
+	//fn_open_popup("/file/fileDownloadAjax.do?atchFileId="+encId+"&fileSn="+fileSn,"340","370");
+	location.href=("/file/fileDownloadAjax.do?atchFileId="+encId+"&fileSn="+fileSn);
+
+}
+
+//본인인증 팝업
+function fnAuthPopup( argForm  ){
+	window.open('', 'popupChk', 'width=500, height=550, top=100, left=100, fullscreen=no, menubar=no, status=no, toolbar=no, titlebar=yes, location=no, scrollbar=no');
+	
+	argForm.target = "popupChk";
+	argForm.action = "/comm/userAuthPopup.do";
+	argForm.submit();
+	
+}
+
+//본인인증 팝업
+function fnAdminAuthPopup( argForm  ){
+	window.open('', 'popupChk', 'width=500, height=550, top=100, left=100, fullscreen=no, menubar=no, status=no, toolbar=no, titlebar=yes, location=no, scrollbar=no');
+	
+	argForm.target = "popupChk";
+	argForm.action = "/login/lgnAuthPopup.do";
+	argForm.submit();
+	
+}
+
+//본인인증 팝업
+function fnAuthIpinPopup( argForm  ){
+	window.open('', 'popupIPIN2', 'width=450, height=550, top=100, left=100, fullscreen=no, menubar=no, status=no, toolbar=no, titlebar=yes, location=no, scrollbar=no');
+	
+	argForm.target = "popupIPIN2";
+	argForm.action = "/comm/userIpinPopup.do";
+	argForm.submit();
+	
+}
+
+/*공통리스트 팝업
+ * 
+ * frmPop : submit 시킬 파라미터가 존재하는 Form
+ * target : submit 시킬 팝업창 id null 시 listPop
+ * width  : 넓이
+ * height : 길이
+ * left   : 왼쪽여백
+ * top    : 위쪽여백
+ * url    : submit 시킬 주소  null 인경우 공통 모달창
+ * scroll : default no
+ * */
+function fnListPop(frmPop,target,width,height,left,top,url,scroll){
+	
+	if(frmPop == null || frmPop == undefined)
+	{
+		alert('오류가 발생하였습니다.');
+		return;
+	}
+	if(target == null || target == undefined)
+	{
+		target = 'listPop';
+	}
+	if(width == null || width == undefined)
+	{
+		width = '1024';
+	}
+	if(height == null || height == undefined)
+	{
+		height = '300';
+	}
+	if(left == null || left == undefined)
+	{
+		left = '0';
+	}
+	if(top == null || top == undefined)
+	{
+		top = '0';
+	}
+	if(url == null || url == undefined)
+	{
+		url = '/comm/selectListPop.do';
+	}
+	if(scroll == null || scroll == undefined)
+	{
+		scroll = 'no';
+	}
+	
+	var option = '  scrollbars='+ scroll +', toolbar=no, resizable=no, location=no'
+	           + ', width='      + width
+	           + ', height='     + height
+	           + ', left='       + left
+	           + ', top='        + top;
+	var pop = window.open('',target,option);
+	frmPop.action = url ; // 팝업화면을 호출할 페이지 또는 파일명 
+	frmPop.target = target;      // window.open 에서 선언한 target name 
+	frmPop.method = 'post';
+	frmPop.submit(); 
+	
+}
+
+/*
+ * 공통리스트 모달
+ * 
+ * frmPop : submit 시킬 파라미터가 존재하는 Form
+ * width  : 넓이
+ * width  : 길이
+ * divId  : Create 할 Div ID null 시 divModal
+ * ifmId  : Create 할 Iframe ID null 시 ifmModal
+ * url    : submit 시킬 주소  null 인경우 공통 모달창
+ * params : 특정 Parameter Setting 시 사용할 Object
+ * */
+function fnListModal(frmPop,width,height,divId,ifmId,url,params,subTitleH3,removeLine){
+
+    if(divId == null || divId == undefined)
+	{
+    	divId = 'divModal';
+	}
+    if(ifmId == null || ifmId == undefined)
+	{
+    	ifmId = 'ifmModal';
+	}
+    if(width == null || width == undefined)
+	{
+		width = '800';
+	}
+	if(height == null || height == undefined)
+	{
+		height = '300';
+	}
+	if(url == null || url == undefined)
+	{
+		url = "/comm/selectListModal.do"; 
+	}
+	if(params == null || params == undefined)
+	{
+		var jSonString = '';
+		 $("#" +frmPop.id +"").find(":hidden").each(function(){
+		 	 if(jSonString == '')
+		 		 jSonString = '"' + $(this).context.name +  '" : "' + $(this).context.value + '"';
+ 		 	 else
+ 		 		 jSonString += ', "' + $(this).context.name +  '" : "' + $(this).context.value + '"';
+		 })
+		 params = jQuery.parseJSON( '{ ' + jSonString + ' }' ); 
+	}
+	
+	if(!!subTitleH3){
+		$('<div id="'+divId+'"><iframe title="평생교육프로그램 팝업" name="'+ifmId+'" title="'+subTitleH3+'" src="" style="width:'+width+'px;height:'+height+'px;border:none;" frameBorder="0" />').dialog({
+			autoOpen : true, 
+			modal : true, 
+			resizable : true, 
+			height: 'auto', 
+			//title : title, 
+			width : 'auto', 
+			position : { my: "center", at: "center", of: window }, 
+			open : function(event, ui){
+			    $(this).dialog().parents(".ui-dialog").find(".ui-dialog-titlebar").remove();//title 삭제 
+			    var tempForm = document.createElement("form"); 
+			    $(tempForm).attr("action", url).attr("method", "post").attr("target", ifmId); 
+			    for( var paramName in params ){
+			    	$(tempForm).append('<input type="hidden" name="'+paramName+'" value="'+params[paramName]+'" />'); 
+				} 
+			    document.body.appendChild(tempForm); 
+			    tempForm.submit(); 
+			    document.body.removeChild(tempForm); 
+			}, 
+			close : function(){
+				$(this).dialog('destroy').remove(); 
+			} 
+		});
+	}else{
+		$('<div id="'+divId+'"><iframe title="평생교육프로그램 팝업" name="'+ifmId+'" src="" style="width:'+width+'px;height:'+height+'px;border:none;" frameBorder="0" />').dialog({
+			autoOpen : true, 
+			modal : true, 
+			resizable : true, 
+			height: 'auto', 
+			//title : title, 
+			width : 'auto', 
+			position : { my: "center", at: "center", of: window }, 
+			open : function(event, ui){
+			    $(this).dialog().parents(".ui-dialog").find(".ui-dialog-titlebar").remove();//title 삭제
+			    if(!!removeLine){
+			    	$(this).dialog().parents(".ui-dialog").removeClass("ui-widget-content");	
+			    }
+			    var tempForm = document.createElement("form"); 
+			    $(tempForm).attr("action", url).attr("method", "post").attr("target", ifmId); 
+			    for( var paramName in params ){
+			    	$(tempForm).append('<input type="hidden" name="'+paramName+'" value="'+params[paramName]+'" />'); 
+				} 
+			    document.body.appendChild(tempForm); 
+			    tempForm.submit(); 
+			    document.body.removeChild(tempForm);
+			}, 
+			close : function(){
+				$(this).dialog('destroy').remove(); 
+			} 
+		});
+	}
+}
+
+/*
+ * 공통리스트 모달 (파일 첨부일 경우 추가함)fnListModal
+ * 
+ * frmPop : submit 시킬 파라미터가 존재하는 Form
+ * width  : 넓이
+ * width  : 길이
+ * divId  : Create 할 Div ID null 시 divModal
+ * ifmId  : Create 할 Iframe ID null 시 ifmModal
+ * url    : submit 시킬 주소  null 인경우 공통 모달창
+ * params : 특정 Parameter Setting 시 사용할 Object
+ * */
+function fnListModalF(frmPop,width,height,divId,ifmId,url,params,subTitleH3){
+    if(divId == null || divId == undefined)
+	{
+    	divId = 'divModal';
+	}
+    if(ifmId == null || ifmId == undefined)
+	{
+    	ifmId = 'ifmModal';
+	}
+    if(width == null || width == undefined)
+	{
+		width = '800';
+	}
+	if(height == null || height == undefined)
+	{
+		height = '300';
+	}
+	if(url == null || url == undefined)
+	{
+		url = "/comm/selectListModal.do"; 
+	}
+	if(params == null || params == undefined)
+	{
+		var jSonString = '';
+		
+		 $("#" +frmPop.id +"").find(":hidden").each(function(){
+			 var tmpHdnName = $(this).context.name;
+		 
+			 if(!(tmpHdnName != undefined && tmpHdnName != null && tmpHdnName.indexOf("file") != -1)){				 
+			 	 if(jSonString == '')
+			 		 jSonString = '"' + $(this).context.name +  '" : "' + $(this).context.value + '"';
+	 		 	 else
+	 		 		 jSonString += ', "' + $(this).context.name +  '" : "' + $(this).context.value + '"';
+			 	 
+			 }
+		 })
+		 params = jQuery.parseJSON( '{ ' + jSonString + ' }' ); 
+	}
+	
+	if(!!subTitleH3){
+		$('<div id="'+divId+'"><iframe title="평생교육프로그램 팝업" name="'+ifmId+'" title="'+subTitleH3+'" src="" style="width:'+width+'px;height:'+height+'px;border:none;" frameBorder="0" />').dialog({
+			autoOpen : true, 
+			modal : true, 
+			resizable : true, 
+			height: 'auto', 
+			//title : title, 
+			width : 'auto', 
+			position : { my: "center", at: "center", of: window }, 
+			open : function(event, ui){
+			    $(this).dialog().parents(".ui-dialog").find(".ui-dialog-titlebar").remove();//title 삭제 
+			    var tempForm = document.createElement("form"); 
+			    $(tempForm).attr("action", url).attr("method", "post").attr("target", ifmId); 
+			    for( var paramName in params ){
+			    	$(tempForm).append('<input type="hidden" name="'+paramName+'" value="'+params[paramName]+'" />'); 
+				} 
+			    document.body.appendChild(tempForm); 
+			    tempForm.submit(); 
+			    document.body.removeChild(tempForm); 
+			}, 
+			close : function(){
+				$(this).dialog('destroy').remove(); 
+			} 
+		});
+	}else{
+		$('<div id="'+divId+'"><iframe name="'+ifmId+'" src="" style="width:'+width+'px;height:'+height+'px;border:none;" frameBorder="0" />').dialog({
+			autoOpen : true, 
+			modal : true, 
+			resizable : true, 
+			height: 'auto', 
+			//title : title, 
+			width : 'auto', 
+			position : { my: "center", at: "center", of: window }, 
+			open : function(event, ui){
+			    $(this).dialog().parents(".ui-dialog").find(".ui-dialog-titlebar").remove();//title 삭제 
+			    var tempForm = document.createElement("form"); 
+			    $(tempForm).attr("action", url).attr("method", "post").attr("target", ifmId); 
+			    for( var paramName in params ){
+			    	$(tempForm).append('<input type="hidden" name="'+paramName+'" value="'+params[paramName]+'" />'); 
+				} 
+			    document.body.appendChild(tempForm); 
+			    tempForm.submit(); 
+			    document.body.removeChild(tempForm); 
+			}, 
+			close : function(){
+				$(this).dialog('destroy').remove(); 
+			} 
+		});
+	}
+}		
+function fnListModalClose(frmPop,width,height,divId,ifmId,url,params){
+
+    if(divId == null || divId == undefined)
+	{
+    	divId = 'divModal';
+	}
+    if(ifmId == null || ifmId == undefined)
+	{
+    	ifmId = 'ifmModal';
+	}
+    if(width == null || width == undefined)
+	{
+		width = '800';
+	}
+	if(height == null || height == undefined)
+	{
+		height = '300';
+	}
+	if(url == null || url == undefined)
+	{
+		url = "/comm/selectListModal.do"; 
+	}
+	if(params == null || params == undefined)
+	{
+		var jSonString = '';
+		$("#" +frmPop.id +"").find(":hidden").each(function(){
+		 	 if(jSonString == '')
+		 		 jSonString = '"' + $(this).context.name +  '" : "' + $(this).context.value + '"';
+ 		 	 else
+ 		 		 jSonString += ', "' + $(this).context.name +  '" : "' + $(this).context.value + '"';
+		 })
+		 params = jQuery.parseJSON( '{ ' + jSonString + ' }' ); 
+	}
+	
+	$('<div id="'+divId+'"><iframe name="'+ifmId+'" src="" style="width:'+width+'px;height:'+height+'px;border:none;" frameBorder="0" />').dialog({ 
+		   autoOpen : true, 
+		   modal : true, 
+		   resizable : false, 
+		   height: 'auto', 
+		   //title : title, 
+		   width : 'auto', 
+		   position : { my: "center", at: "center", of: window }, 
+		   open : function(event, ui){ 
+		    var tempForm = document.createElement("form"); 
+		     $(tempForm).attr("action", url).attr("method", "post").attr("target", ifmId); 
+		     for( var paramName in params ){ 
+			     $(tempForm).append('<input type="hidden" name="'+paramName+'" value="'+params[paramName]+'" />'); 
+			    } 
+		    document.body.appendChild(tempForm); 
+		    tempForm.submit(); 
+		    document.body.removeChild(tempForm); 
+		   }, 
+		   close : function(){ 
+		    $(this).dialog('destroy').remove(); 
+		   } 
+
+		});
+}
+
+function fnModalClose(divId){
+	if(divId == null || divId == undefined)
+	{
+    	divId = 'divModal';
+	}
+	 $('#'+divId).dialog('destroy').remove(); 
+	 $('html').css('overflow-y', 'scroll');
+}
+
+//건강보험가입자 핸드폰 인증 팝업
+function fnLowIncomeAuthPopup(argForm){
+	window.open('', 'popupChk', 'width=500, height=550, top=100, left=100, fullscreen=no, menubar=no, status=no, toolbar=no, titlebar=yes, location=no, scrollbar=no');
+	argForm.target = "popupChk";
+	argForm.action = "/comm/lowIncomeUserAuthPopup.do";
+	argForm.submit();
+}
+
+//건강보험가입자 아이핀 인증 팝업
+function fnLowIncomeAuthIpinPopup(argForm){
+	window.open('', 'popupIPIN2', 'width=450, height=550, top=100, left=100, fullscreen=no, menubar=no, status=no, toolbar=no, titlebar=yes, location=no, scrollbar=no');
+	argForm.target = "popupIPIN2";
+	argForm.action = "/comm/lowIncomeUserIpinPopup.do";
+	argForm.submit();
+}
+
+/*
+화면 로딩 팝업
+ex) fnOpenLoading(document.searchform)
+*/
+function fnOpenLoading(frm) {
+	fnListModal(frm,'92','92',null,null,'/comm/loadingPopup.do',null);
+}
+
+//파일 미리보기 (파일번호)
+function fnOpenFilePopup(fileId) {
+	window.open("/comm/previewFilePopup.do?fileId="+fileId, "infoPopup", 'toolbar=no,status=no,location=no,scrollbars=yes,menubar=no,resizable=yes,width=1020,height=640');
+}
+//파일 미리보기 (파일번호)
+function fnOpenFilePopupByFileType(fileId, type) {
+	window.open("/comm/previewFilePopup.do?fileId="+fileId+"&type="+type, "infoPopup", 'toolbar=no,status=no,location=no,scrollbars=yes,menubar=no,resizable=yes,width=1020,height=640');
+}
+
+/* 엑셀 업로드 팝업 */
+function fnOpenModalPickEduplanPopup(){
+	var frmPop = document.frmPop;
+	var Top = (window.screen.height - 600) / 2;
+	var Left = (window.screen.width - 630) / 2;
+	if (Top < 0) Top = 0;
+	if (Left < 0) Left = 0;
+
+	var pop = window.open('','pickModal','width=1300, height=600,fullscreen=no, toolbar=no, scrollbars=no, location=no,status=no,menubar=no, resizable=no, titlebar=no,left=' + Left + ',top=' + Top);
+
+	frmPop.action = "/edu/edu/eduPlanPopup.do";
+	frmPop.target = 'pickModal';
+	frmPop.method = 'post';
+	frmPop.submit();
+}

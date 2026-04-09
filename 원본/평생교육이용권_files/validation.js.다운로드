@@ -1,0 +1,112 @@
+/************************************************************************
+함수명 : fn_comm_indexFixValue
+설 명  : 초과된 문자열의 첫번째 인덱스를 가져옴
+************************************************************************/
+function v_indexFixValue(str, maxByte) {
+	var idx		= 0;
+	var bytes	= 0;
+	for(var i = 0; i < str.length; i++) {
+		bytes += (str.charCodeAt(i) > 128) ? 2 : 1;
+		if(bytes > maxByte) {
+			idx = i;
+			break;
+		}
+	}
+	return idx;
+}
+/************************************************************************
+함수명 : fn_comm_textChkByte
+설 명  : textarea byte 체크
+************************************************************************/
+function v_textareaChkByte(obj, maxByte, textId){
+	var str = obj.value;
+	var idx	= v_indexFixValue(str, maxByte);
+	var strCount = 0;
+ 	var tempStr, tempStr2;
+ 		
+	if ( event.keyCode < 37 || event.keyCode > 40 ){
+	  	for(i=0;i<obj.value.length;i++){
+			tempStr = obj.value.charAt(i);
+			if(escape(tempStr).length > 4){
+	    		strCount += 2;
+	   		}else{
+	    		strCount += 1 ;
+	   		}
+		}
+		$("#"+textId).text(strCount);
+		if ( strCount > maxByte )	{
+			var msg		= "허용바이트인 "+maxByte+" 바이트를 초과하였습니다.\n";
+			    //msg	   += "허용바이트 수 : "+ maxByte+"\n";
+				//msg	   += "사용바이트 수 : "+ strCount;
+	
+			alert(msg);
+			obj.focus();
+			obj.value = str.substring(0, idx);
+			$("#"+textId).text(maxByte);
+		}
+	}
+} 
+/************************************************************************
+함수명 : validation_isNull
+설 명  : null 이거나 trim() = "" obj.title 필수입력값 메세지 창 띄운다.
+************************************************************************/
+var v_isNull = function(obj) {
+	if($.trim($(obj).val()) == "" || $(obj).val() == null) {
+		alert($(obj)[0].title+" 은(는) 필수 입력값입니다.");
+		$(obj).focus();
+		return true;
+	}
+	return false;
+};
+/************************************************************************
+함수명 : validation_chklength
+설 명  : null 이거나 trim() = "" obj.title 필수입력값 메세지 창 띄운다.
+ ************************************************************************/
+var v_chklength = function(obj, length) {
+	if($(obj).val().length != length) {
+		alert($(obj)[0].title+" 은(는) "+length+"자리 입니다.");
+		$(obj).focus();
+		return true;
+	}
+	return false;
+};
+
+var v_chklength2 = function(obj, length1, length2) {
+	if($(obj).val().length != length1 && $(obj).val().length != length2) {
+		alert($(obj)[0].title+" 은(는) "+length1 + " 또는 "+ length2 +"자리 입니다.");
+		$(obj).focus();
+		return true;
+	}
+	return false;
+};
+/************************************************************************
+함수명 : fn_work_vCarNo
+설 명 : 차량번호 체크 정규식
+인 자 : 셀렉터 id
+사용법 : fn_work_vCarNo(selectId)
+************************************************************************/
+var v_chkCarNo = function(obj){ 
+    var car_no = $.trim($(obj).val());
+    //var pattern = /\d{2}[가-힣ㄱ-ㅎㅏ-ㅣ\x20]\d{4}/g; // 12저1234 
+    var pattern = /[가-힣ㄱ-ㅎㅏ-ㅣ\x20]{2}\d{2}[가-힣ㄱ-ㅎㅏ-ㅣ\x20]\d{4}/g; // 서울12치1233
+    //var pattern = /^([가-힣ㄱ-ㅎㅏ-ㅣ\x20]{2})?\d{2}[가-힣ㄱ-ㅎㅏ-ㅣ\x20]\d{4}$/g;
+
+    if (!pattern.test(car_no)) { 
+        alert("입력하신 차량번호가 형식에 맞지 않습니다.");
+        $(obj).focus();
+        return true;
+    }
+    return false;
+};
+/************************************************************************
+함수명 : validation_isChecked
+설 명  : radio 선택 체크
+************************************************************************/
+var v_isChecked = function(name) {
+	if($.trim($('input:radio[name='+name+']:checked').val()) == "" || $('input:radio[name='+name+']:checked').val() == null) {
+		alert($('input:radio[name='+name+']')[0].title+" 은(는) 필수 선택값입니다.");
+		$('input:radio[name='+name+']')[0].focus();
+		return true;
+	}
+	return false;
+};

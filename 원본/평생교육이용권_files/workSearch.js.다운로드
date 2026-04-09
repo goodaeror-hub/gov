@@ -1,0 +1,2566 @@
+/********************************************************
+파일명 : workSearch.js
+설 명 : T.I.M.S	업무 공통 JavaScrtxt
+수정일 수정자 Version Function 명
+------- -------- ---------- --------------
+*********************************************************/
+
+$(document).ready( function(){
+
+	//필드 자동 공백제거
+	fn_comm_spaceAutoReplace("isTrim");
+	
+	//필드 자동 숫자이외 문자열제거
+	fn_comm_numberTrueFalse("isNmuber");
+	
+	//필드 자동 한글이외 문자열제거
+	fn_comm_KoreanTrueFalse("isKorean");
+	
+	//필드 자동 영문이외 문자열제거
+	fn_comm_EnglishTrueFalse("isEnglish");
+	
+	$("#searchStartDt").bind("blur", trionsoft.evtDate);
+	$("#searchEndDt").bind("blur", trionsoft.evtDate);
+});
+
+/************************************************************************
+함수명 : fn_biz_select_commonCode  
+설 명 : 공통코드 목록을 구분값으로 조회해온다. selectbox,input,radio setting에 사용
+인 자 : codeId( 코드구분값 ) callback( 리턴함수 ), selectId(결과를 나타낼 element Id)
+사용법 : fn_comm_biz_select(codeId, callback, selectId)
+수정일 수정자 수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_biz_select(codeId, callback, selectId) {	
+	trionsoft.ajaxCall("/comm/getCommonCodeListAjax.do?codeId="+codeId
+						,null
+						,null
+						,"json"
+						,false
+						,null
+						,selectId
+						,callback);
+}
+function fn_comm_biz_authorCode(codeId, callback, selectId) {	
+	trionsoft.ajaxCall("/comm/getAuthorCodeListAjax.do?codeId="+codeId
+			,null
+			,null
+			,"json"
+			,false
+			,null
+			,selectId
+			,callback);
+}
+function fn_comm_biz_areaCode(codeId, areaCd, callback, selectId) {	
+	trionsoft.ajaxCall("/comm/getClgCodeList2Ajax.do?gubun="+codeId+"&areaCd="+areaCd
+			,null
+			,null
+			,"json"
+			,false
+			,null
+			,selectId
+			,callback);
+}
+
+
+/************************************************************************
+함수명 : fn_comm_biz_codemt_select  
+설 명 : CODEMT 테이블의 공통코드 목록을 구분값으로 조회해온다. selectbox,input,radio setting에 사용
+인 자 : codeId( 코드구분값 ) callback( 리턴함수 ), selectId(결과를 나타낼 element Id)
+사용법 : fn_comm_biz_codemt_select(codeId, callback, selectId)
+수정일 수정자 수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_biz_codemt_select(codeId, callback, selectId) {
+	trionsoft.ajaxCall("/comm/getCommonCodeMtListAjax.do?codeId="+codeId
+						,null
+						,null
+						,"json"
+						,false
+						,null
+						,selectId
+						,callback);
+}
+
+/**
+ * 공통코드 리스트를 라디오박스로 표시한다.(default= 전체조건)
+ * @param selectId 생성될 아이디
+ */
+var callback_radio_searchAction = function(response, statusText, selectId) {
+	var innerHtml = "";
+	
+	innerHtml += "<input name='"+selectId+"' id='"+selectId+"All' type='radio' value=''><label for='"+selectId+"All'>전체</label> ";
+	for(var idx=0; idx<response.data.length; idx++) {
+		innerHtml += "<input name='"+selectId+"' id='"+selectId+response.data[idx].CODE_VALUE+"' type='radio' value='"+response.data[idx].CODE_VALUE+"'><label for='"+selectId+response.data[idx].CODE_VALUE+"'>"+response.data[idx].CODE_NM+"</label>";
+	}
+	$("#td"+selectId).empty();
+	$("#td"+selectId).append(innerHtml);
+	
+	fn_comm_checkedRadio("");//Default 전체선택
+};
+
+/**
+ * 공통코드 리스트를 라디오박스로 표시한다.(전체조건 없음)
+ * @param selectId 생성될 아이디
+ */
+var callback_radioNoAll_searchAction = function(response, statusText, selectId) {
+	var innerHtml = "";
+	
+	for(var idx=0; idx<response.data.length; idx++) {
+		innerHtml += "<input name='"+selectId+"' id='"+selectId+response.data[idx].CODE_VALUE+"' type='radio' value='"+response.data[idx].CODE_VALUE+"'><label for='"+selectId+response.data[idx].CODE_VALUE+"'>"+response.data[idx].CODE_NM+"</label>";
+	}
+	
+	$("#td"+selectId).empty();
+	$("#td"+selectId).append(innerHtml);
+	fn_comm_checkedRadio(response.data[0].CODE_VALUE);	//첫번째박스선택
+};
+
+/**
+ * 목록조회 결과를 셀렉트박스로 표시한다.(default= 전체조건)
+ * return 받은값 selected 해줌
+ * @param selectId 셀렉트 가 생성될 아이디
+ */
+var callback_select_searchAction = function(response, statusText, selectId) {
+	var arrayData = selectId.split("/");
+	var selectId = arrayData[0];
+	var returnData = arrayData[1];
+	
+	$("#" + selectId + " > option").remove().end();
+	
+	$("#" + selectId).append("<option value=''>전체</option>");
+	
+//	$("#" + selectId).addOption("","전체", false);
+for ( var i = 0; i < response.data.length; i++) {
+		if(returnData == response.data[i].CODE_VALUE){
+			$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_NM+"</option>");
+			//			$("#" + selectId).addOption(response.data[i].CODE_VALUE,
+//					response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");
+//			$("#" + selectId).addOption(response.data[i].CODE_VALUE,
+//				response.data[i].CODE_NM, false);
+		}
+	}
+};
+
+/**
+ * 목록조회 결과를 셀렉트박스로 표시한다.(default= 전체조건)
+ * return 받은값 selected 해줌
+ * @param selectId 셀렉트 가 생성될 아이디
+ */
+var callback_select_searchAction1 = function(response, statusText, selectId) {
+    var arrayData = selectId.split("/");
+    var selectId = arrayData[0];
+    var returnData = arrayData[1];
+    
+    $("#" + selectId).selectBox('options', '');
+    
+    $("#" + selectId).selectBox('option', "<option value=''>전체</option>");
+    
+    for ( var i = 0; i < response.data.length; i++) {           
+    	$("#" + selectId).selectBox('option', "<option value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");        
+    }
+    $("#" + selectId).selectBox('value', returnData);
+    $("#" + selectId).selectBox('refresh');
+};
+
+/**
+ * 목록조회 결과를 셀렉트박스로 표시한다.(전체조건 없음)
+ * return 받은값 selected 해줌
+ * @param selectId 셀렉트 가 생성될 아이디
+ */
+var callback_selectNoAll_searchAction1 = function(response, statusText, selectId) {
+	var arrayData = selectId.split("/");
+	var selectId = arrayData[0];
+	var returnData = arrayData[1];
+	
+	$("#" + selectId).selectBox('options', '');
+	
+	for ( var i = 0; i < response.data.length; i++) {
+		$("#" + selectId).selectBox('option', "<option value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");		
+	}
+	
+	$("#" + selectId).selectBox('value', returnData);
+    $("#" + selectId).selectBox('refresh');
+};
+
+/**
+ * 목록조회 결과를 셀렉트박스로 표시한다.(전체조건 없음)
+ * return 받은값 selected 해줌
+ * @param selectId 셀렉트 가 생성될 아이디
+ */
+var callback_selectNoAll_searchAction = function(response, statusText, selectId) {
+	var arrayData = selectId.split("/");
+	var selectId = arrayData[0];
+	var returnData = arrayData[1];
+	
+	$("#" + selectId + " option").remove();
+	for ( var i = 0; i < response.data.length; i++) {
+		if(returnData == response.data[i].CODE_VALUE){
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE,
+					response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE,
+				response.data[i].CODE_NM, false);
+		}
+	}
+};
+
+/**
+ * 시설 목록조회 결과를 셀렉트박스로 표시한다.(default= 전체조건)
+ * return 받은값 selected 해줌
+ * @param selectId 셀렉트 가 생성될 아이디
+ */
+var callback_select_facilityAction = function(response, statusText, selectId) {
+	var arrayData = selectId.split("|");
+	var selectId = arrayData[0];
+	var returnData = arrayData[1];
+	
+	$("#" + selectId + " option").remove().end();
+	
+	$("#" + selectId).append("<option value=''>선택</option>");
+	
+//	$("#" + selectId).addOption("","전체", false);
+	for ( var i = 0; i < response.data.length; i++) {
+		if(returnData == response.data[i].CODE_VALUE){
+			$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"|"+response.data[i].FACILITY_CD+"' selected>"+response.data[i].CODE_NM+"</option>");
+			//			$("#" + selectId).addOption(response.data[i].CODE_VALUE,
+//					response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"|"+response.data[i].FACILITY_CD+"'>"+response.data[i].CODE_NM+"</option>");
+//			$("#" + selectId).addOption(response.data[i].CODE_VALUE,
+//				response.data[i].CODE_NM, false);
+		}
+	}
+	$("#" + selectId).append("<option value='기타|99999999'>기타</option>");
+};
+/**
+ * 공통코드 셀렉트 박스 생성
+ * @param selectId 셀렉트 가 생성될 아이디
+ * @param checkId 셀렉트 생성시 셀렉트 되는 값
+ * @param response
+ */
+function fn_sel_valueSetting(selectId, checkId, response, startMsg) {
+	$("#" + selectId + " option").remove();
+	if(startMsg !=""){
+		$("#" + selectId).addOption("", startMsg);
+	}
+	if (checkId == "") {
+		checkId = "NoNot";
+	}
+	for ( var i = 0; i < response.data.length; i++) {
+		if (checkId == response.data[i].CODE) {
+			$("#" + selectId).addOption(response.data[i].CODE,
+					response.data[i].CODE_NM);
+		} else {
+			$("#" + selectId).addOption(response.data[i].CODE,
+					response.data[i].CODE_NM, false);
+		}
+	}
+}
+
+/**
+ * 
+ * @param selectId 셀렉트 박스 아이디		ex) "a"
+ * @param search   검색되는 조회버튼 이벤트  ex)$("#a")
+ * ex) viewPage("a" , $("#a"));
+ * @return
+ */
+function fn_sel_viewPage(selectId , search){
+	var callback = function(response, statusText){
+		fn_sel_valueSetting(selectId, "", response, "");
+		$("#"+selectId).change(function(){
+			search.click();
+		});
+	};
+	fn_comm_biz_select("COM100", callback, selectId);
+}
+/************************************************************************
+함수명 : fn_biz_areaNum_select  
+설 명 : 지역번호 목록을 조회해온다. selectbox에 사용
+인 자 : codeId( 코드구분값 ) callback( 리턴함수 ), selectId(결과를 나타낼 element Id)
+사용법 : fn_biz_areaNo_setting(codeId, callback, selectId)
+수정일 수정자 수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_biz_areaNum_select(areaNum, callback, selectId){
+	trionsoft.ajaxCall("/comm/getAreaNoListAjax.do?areaNum="+areaNum
+						,null
+						,null
+						,"json"
+						,false
+						,null
+						,selectId
+						,callback);
+}
+
+/************************************************************************
+함수명 : fn_biz_issGb_select  
+설 명 : 발급사유 목록을 조회해온다. selectbox에 사용
+인 자 : callback( 리턴함수 ), selectId(결과를 나타낼 element Id)
+사용법 : fn_biz_issGb_select(callback, selectId)
+------ ------ -------------------
+************************************************************************/
+function fn_biz_issGb_select(callback, selectId){
+	trionsoft.ajaxCall("/comm/getIssGbListAjax.do"
+						,null
+						,null
+						,"json"
+						,false
+						,null
+						,selectId
+						,callback);
+}
+
+/************************************************************************
+함수명 : fn_biz_clgCode_select  
+설 명 : 지자체코드 목록을 구분값으로 조회해온다. selectbox에 사용
+인 자 : codeId( 코드구분값 ) callback( 리턴함수 ), selectId(결과를 나타낼 element Id)
+사용법 : fn_biz_clgCode_select(codeId, callback, selectId)
+수정일 수정자 수정내용
+------ ------ -------------------
+************************************************************************/
+
+function fn_biz_clgCode_select(gubun, areaCd, callback, selectId) {
+	trionsoft.ajaxCall("/comm/getClgCodeListAjax.do?gubun="+gubun+"&areaCd="+areaCd
+						,null
+						,null
+						,"json"
+						,false
+						,null
+						,selectId					
+						,callback);
+}
+function fn_biz_clgCode_select1(gubun, areaCd, callback, selectId) {
+	trionsoft.ajaxCall("/comm/getClgCodeList1Ajax.do?gubun="+gubun+"&areaCd="+areaCd
+						,null
+						,null
+						,"json"
+						,false
+						,null
+						,selectId					
+						,callback);
+}
+
+
+/************************************************************************
+함수명 : fn_biz_facility_select  
+설 명 : 지자체코드 목록을 구분값으로 조회해온다. selectbox에 사용
+인 자 : codeId( 코드구분값 ) callback( 리턴함수 ), selectId(결과를 나타낼 element Id)
+사용법 : fn_biz_facility_select(codeId, callback, selectId)
+수정일 수정자 수정내용
+------ ------ -------------------
+************************************************************************/
+
+function fn_biz_facility_select(areaCd, callback, selectId) {
+	trionsoft.ajaxCall("/comm/getFacilityListAjax.do?areaCd="+areaCd
+						,null
+						,null
+						,"json"
+						,false
+						,null
+						,selectId					
+						,callback);
+}
+/************************************************************************
+함수명 : fn_biz_braCode_select, fn_biz_center_select  
+설 명 : 영업점코드, 주민센터코드 목록을 구분값으로 조회해온다. selectbox에 사용
+인 자 : codeId( 코드구분값 ) callback( 리턴함수 ), selectId(결과를 나타낼 element Id)
+사용법 : fn_biz_clgCode_select(codeId, callback, selectId)
+수정일 수정자 수정내용
+------ ------ -------------------
+************************************************************************/
+
+function fn_biz_braCode_select(braCd, callback, selectId) {
+	trionsoft.ajaxCall("/comm/getBraCodeListAjax.do?braCd="+braCd
+						,null
+						,null
+						,"json"
+						,false
+						,null
+						,selectId					
+						,callback);
+}
+
+function fn_biz_center_select(areaCd, callback, selectId) {
+	trionsoft.ajaxCall("/comm/getCenCodeListAjax.do?areaCd="+areaCd
+						,null
+						,null
+						,"json"
+						,false
+						,null
+						,selectId
+						,callback);
+}
+function fn_biz_center_select1(inhaCd, areaCd, callback, selectId) {
+	trionsoft.ajaxCall("/comm/getCenCodeList1Ajax.do?inhaCd="+inhaCd+"&areaCd="+areaCd
+						,null
+						,null
+						,"json"
+						,false
+						,null
+						,selectId
+						,callback);
+}
+
+/********************************************************************************
+ ********************************************************************************
+ ********************** 검색조건 필드 데이터 세팅 관련 함수	*********************
+ ********************************************************************************
+ ********************************************************************************/
+/**
+ * 검색조건 초기날짜세팅 (시작일별)
+ * @param startDtId	 시작날짜 아이디
+ * @param diff		 시작일 세팅
+ */
+function fn_comm_seacrhInitDay(startDtId, diff){
+	if ( diff == "1" ){
+		$("#"+startDtId).val(fn_comm_getyyyyMMdd());
+	}else if ( diff == "2" ){
+		$("#"+startDtId).val(fn_date_yyyymmdd(new Date(Date.parse(fn_comm_getyyyyMMdd) - 7 * 1000 * 60 * 60 * 24)));
+	}else{
+		$("#"+startDtId).val(fn_comm_getyyyyMMdd());
+	}
+}
+
+/**
+ * 검색조건 초기날짜세팅 (시작일~종료일별)
+ * @param startDtId	 시작날짜 아이디
+ * @param endDtId	 종료날짜 아이디
+ * @param diff		 종료날짜와 시작날짜의 일수차이코드
+ */
+function fn_comm_seacrhInitDate(startDtId, endDtId, diff){
+	$("#"+endDtId).val(fn_comm_getyyyyMMdd());
+	if ( diff == "1" ){
+		$("#"+startDtId).val(fn_comm_getyyyyMM()+"-01");
+	}else if ( diff == "2" ){
+		$("#"+startDtId).val(fn_date_yyyymmdd(new Date(Date.parse(fn_comm_getyyyyMMdd) - 30 * 1000 * 60 * 60 * 24)));
+	}else{
+		$("#"+startDtId).val(fn_comm_getyyyyMM()+"-01");
+	}
+}
+
+/**
+ * 검색조건 초기날짜세팅 (시작일~종료일별)
+ * @param startDtId	 시작날짜 아이디
+ * @param endDtId	 종료날짜 아이디
+ * @param diff		 종료날짜와 시작날짜의 일수차이코드
+ */
+function fn_comm_seacrhInitDate2(startDtId, endDtId, sDtId, eDtId, diff){
+	$("#"+endDtId).val(fn_comm_getyyyyMMdd());
+	$("#"+eDtId).val(fn_comm_getyyyyMMdd().split("-").join(""));
+	//매월 첫째날
+	if ( diff == "1" ){
+		$("#"+startDtId).val(fn_comm_getyyyyMM()+"-01");
+		$("#"+sDtId).val((fn_comm_getyyyyMM()+"-01").split("-").join(""));
+	}else if ( diff == "2" ){
+		$("#"+startDtId).val(fn_date_yyyymmdd(new Date(Date.parse(fn_comm_getyyyyMMdd) - 30 * 1000 * 60 * 60 * 24)));
+		$("#"+sDtId).val((fn_date_yyyymmdd(new Date(Date.parse(fn_comm_getyyyyMMdd) - 30 * 1000 * 60 * 60 * 24))).split("-").join(""));
+	//1년전 오늘날짜+하루
+	}else if ( diff == "3" ){
+		var dt = new Date();
+		dt.setFullYear(dt.getFullYear()-1);
+		dt.setMonth(dt.getMonth());
+		dt.setDate(dt.getDate()+1);
+		$("#"+startDtId).val(fn_date_yyyymmdd(dt));
+		$("#"+sDtId).val((fn_date_yyyymmdd(dt)).split("-").join(""));
+	//어제날짜
+	}else if ( diff == "4" ){
+		var dt = new Date();
+		dt.setFullYear(dt.getFullYear());
+		dt.setMonth(dt.getMonth());
+		dt.setDate(dt.getDate()-1);
+		$("#"+startDtId).val(fn_date_yyyymmdd(dt));
+		$("#"+sDtId).val((fn_date_yyyymmdd(dt)).split("-").join(""));
+	//7일전
+	}else if ( diff == "5" ) {
+		var dt = new Date();
+		dt.setFullYear(dt.getFullYear());
+		dt.setMonth(dt.getMonth());
+		dt.setDate(dt.getDate() - 7);
+		$("#" + startDtId).val(fn_date_yyyymmdd(dt));
+		$("#" + sDtId).val((fn_date_yyyymmdd(dt)).split("-").join(""));
+	}else if ( diff == "6" ){
+			var dt = new Date();
+			dt.setMonth(dt.getMonth()-3);
+			dt.setDate(dt.getDate()+1);
+			$("#"+startDtId).val(fn_date_yyyymmdd(dt));
+			$("#"+sDtId).val((fn_date_yyyymmdd(dt)).split("-").join(""));
+		}
+	//한달전 오늘날짜+하루
+	else{
+		var dt = new Date();				
+		dt.setMonth(dt.getMonth()-1);
+		dt.setDate(dt.getDate()+1);
+		$("#"+startDtId).val(fn_date_yyyymmdd(dt));
+		$("#"+sDtId).val((fn_date_yyyymmdd(dt)).split("-").join(""));
+	}
+}
+
+/**
+ * 검색조건 초기날짜세팅 - 년월
+ * @param startDtId	 시작날짜 아이디
+ * @param endDtId	 종료날짜 아이디
+ * @param diff		 종료날짜와 시작날짜의 일수차이코드
+ */
+function fn_comm_seacrhInitDateMonth(startDtId, endDtId, sDtId, eDtId, diff){
+	$("#"+endDtId).val(fn_comm_getyyyyMM());
+	$("#"+eDtId).val(fn_comm_getyyyyMM().split("-").join(""));
+	if ( diff == "6" ){
+		var dt = new Date();
+		dt.setMonth(dt.getMonth()-3);
+		$("#"+startDtId).val(fn_comm_getCurrentMm(dt));
+		$("#"+sDtId).val((fn_comm_getyyyyMM(dt)).split("-").join(""));
+	}
+}
+
+ /**
+  * 초기날짜세팅 (셀렉트박스)
+  * @param today	현재날짜	
+  * @param strYyId 시작 년도 아이디
+  * @param strMmId 시작 달	  아이디
+  * @param endYyId 종료 년도 아이디
+  * @param endMmId 종료 달 아이디
+  * @return
+  */
+  // function initDateMonthTemp(, strYyId, strMmId, endYyId, endMmId) 
+ function fn_comm_seacrhInitMonth( strYyId, strMmId, endYyId, endMmId) {
+ 	var d = new Date();
+ 	var yyyyTemp = d.getFullYear();
+ 	var MMTemp = d.getMonth()+1;
+ 	var ddTemp = d.getDate();
+ 	var hhTemp = d.getHours();
+ 	var mmTemp = d.getMinutes();
+ 	var ssTemp = d.getSeconds();	
+ 	var today = yyyyTemp.toString() + MMTemp.toString()+ddTemp.toString(); 	
+ 	
+ 	// 날짜 초기값 서버 날짜로 셋팅	
+ 	//alert("날짜셋팅");
+ 	$("#" + strYyId + " option").remove();	
+ 	$("#" + strMmId + " option").remove();
+ 	$("#" + endYyId + " option").remove();
+ 	$("#" + endMmId + " option").remove(); 	
+ 	
+ 	for ( var i = 1; i < 13; i++) {
+ 		if (i == today.substring(4, 6)) {
+ 			if (i < 10) {
+ 				$("#" + strMmId).addOption("0" + i, "0" + i);
+ 				$("#" + endMmId).addOption("0" + i, "0" + i);
+ 			} else {
+ 				$("#" + strMmId).addOption(i, i);
+ 				$("#" + endMmId).addOption(i, i);
+ 			}
+ 		} else {
+ 			if (i < 10) {
+ 				$("#" + strMmId).addOption("0" + i, "0" + i, false);
+ 				$("#" + endMmId).addOption("0" + i, "0" + i, false);
+ 			} else {
+ 				$("#" + strMmId).addOption(i, i, false);
+ 				$("#" + endMmId).addOption(i, i, false);
+ 			}
+ 		}
+ 	}
+ 	for ( var i = Number(today.substring(0, 4)) - 10; i <= Number(today
+ 			.substring(0, 4)); i++) {
+ 		if (i == today.substring(0, 4)) {
+ 			$("#" + strYyId).addOption(i, i);
+ 			$("#" + endYyId).addOption(i, i);
+ 		} else {
+ 			$("#" + strYyId).addOption(i, i, false);
+ 			$("#" + endYyId).addOption(i, i, false);
+ 		}
+ 	}
+ }
+  
+ /**
+  * 메시지 가운데 정렬
+  * @return
+  */
+ function fn_comm_noSearchMessage(){
+ 	 $(".noSearch").each(function() {
+ 		 $(this).wrap("<div style='width:180px; margin-left : 320px; float: left; display:inline; text-align:left;' ></div>");
+ 		 $(this).parents("#divSub").css({"overflow-x": "hidden"}); 
+ 	 });
+ }
+ 
+/**
+ * 지정한 목록영역을 초기화시킨다. ( 테이블데이터삭제 / 페이징영역삭제 )
+ * @param tableId	List 테이블명
+ * @param subId		2번째 상위DIV Id명
+ * @param mainId	최상위DIV	Id명
+ */
+var tableHTML = "";
+function fn_comm_refreshList(tableId, subId, mainId){
+	if( $("#"+tableId+" thead").html() != null && $("#"+tableId+" thead").html() != ""){
+		tableHTML = $("#"+tableId+" thead").html();
+		$("#"+mainId).empty();
+		$("#"+mainId).append("<div class='contable10' id='"+subId+"'><table width='100%' border='0' class='tbl00' id='"+tableId+"'>"+tableHTML+"</table></div>");
+	}
+}
+
+
+
+/**
+ * 조회년도 세팅 (셀렉트박스- 년월)
+ * @param today	현재날짜	
+ * @param selectId 조회 년도 아이디
+ * @return
+ */
+function fn_comm_seacrhInitYyMm( strYyId, strMmId, valueYy, valueMm ) {
+	var d = new Date();
+	var yyyyTemp = d.getFullYear();
+	var MMTemp = d.getMonth()+1;
+	var strYear = '';
+	
+	if(valueYy == ''){
+		strYear = yyyyTemp;
+	}else{
+		strYear = valueYy;
+	}
+	if(valueMm != '') MMTemp = valueMm;
+	
+	
+	// 조회년 초기값 서버 날짜로 셋팅	
+	$("#" + strYyId + " option").remove();	
+	$("#" + strMmId + " option").remove();
+	
+	for ( var i = Number(yyyyTemp) - 10; i <= Number(yyyyTemp); i++) {
+		if (i == strYear) {
+			$("#" + strYyId).addOption(i, i);
+		} else {
+			$("#" + strYyId).addOption(i, i, false);
+		}
+	}
+	
+	for ( var i = 1; i < 13; i++) {
+ 		if (i == MMTemp) {
+ 			if (i < 10) {
+ 				$("#" + strMmId).addOption("0" + i, "0" + i);
+ 			} else {
+ 				$("#" + strMmId).addOption(i, i);
+ 			}
+ 		} else {
+ 			if (i < 10) {
+ 				$("#" + strMmId).addOption("0" + i, "0" + i, false);
+ 			} else {
+ 				$("#" + strMmId).addOption(i, i, false);
+ 			}
+ 		}
+ 	}
+	
+}
+
+/**
+ * 조회년도 세팅 (셀렉트박스- 년) 현재년도, 다음년도
+ * @param today	현재날짜	
+ * @param selectId 조회 년도 아이디
+ * @return
+ */
+function fn_comm_seacrhInitYy( strYyId, valueYy ) {
+	var d = new Date();
+	var yyyyTemp = d.getFullYear();
+	var strYear = '';
+	
+	if(valueYy == ''){
+		strYear = yyyyTemp;
+	}else{
+		strYear = valueYy;
+	}
+	
+	// 조회년 초기값 서버 날짜로 셋팅	
+	$("#" + strYyId + " option").remove();	
+	
+	for ( var i = Number(yyyyTemp) ; i <= Number(yyyyTemp) +1; i++) {
+		if (i == strYear) {
+			$("#" + strYyId).addOption(i -1, i -1); // 현재년도 -1
+			$("#" + strYyId).addOption(i, i);
+		} else {
+			$("#" + strYyId).addOption(i, i, false);
+		}
+	}
+}
+/********************************************************************************************
+*
+********************************************************************************************/
+/**
+ * 지자체정보 목록조회 결과를 셀렉트박스로 표시한다.(전체조건 전체) - 조회용
+ * return 받은값 selected 해줌
+ * @param selectId 셀렉트 가 생성될 아이디
+ */
+var callback_search_arecCdAction = function(response, statusText, selectId) {
+	var searchAreaCd = $("#searchAreaCd").val();
+	
+	$("#" + selectId + " option").remove();
+	$("#" + selectId).addOption("","전체", false);
+	for ( var i = 0; i < response.data.length; i++) {
+		if ( searchAreaCd.substring(0,2) == response.data[i].CODE_VALUE.substring(0,2) ){
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, false);
+		}
+	}
+	if ( searchAreaCd!="" ) fn_comm_biz_areaCode("B", searchAreaCd, callback_search_guCdAction, "guCd_upt");//구코드
+};
+var callback_search_guCdAction = function(response, statusText, selectId) {
+	var searchAreaCd = $("#searchAreaCd").val();
+	
+	$("#" + selectId + " option").remove();
+	$("#" + selectId).addOption("","전체", false);
+	for ( var i = 0; i < response.data.length; i++) {
+		if ( searchAreaCd.substring(0,5) == response.data[i].CODE_VALUE.substring(0,5) ){
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, false);
+		}
+	}
+	//지역구분  선택시 모든 시의 동을 조회해온다... 주석처리 천명우
+	//fn_comm_biz_areaCode("C", searchAreaCd, callback_search_dongCdAction, "dongCd_upt");//구코드
+};
+var callback_search_dongCdAction = function(response, statusText, selectId) {
+	var searchAreaCd = $("#searchAreaCd").val();
+	
+	$("#" + selectId + " option").remove();
+	$("#" + selectId).addOption("","전체", false);
+	for ( var i = 0; i < response.data.length; i++) {
+		if ( searchAreaCd == response.data[i].CODE_VALUE ){
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, false);
+		}
+	}
+};
+/**
+ * 지자체정보 목록조회 결과를 셀렉트박스로 표시한다.(전체조건 선택하세요) - 입력/수정용
+ * return 받은값 selected 해줌
+ * @param selectId 셀렉트 가 생성될 아이디
+ */
+var callback_select_arecCdSetAction = function(response, statusText, selectId) {
+	var hideAreaCd = $("#hideAreaCd").val();
+	
+	$("#" + selectId + " option").remove();
+	$("#" + selectId).addOption("","선택하세요", false);
+	for ( var i = 0; i < response.data.length; i++) {
+		if( hideAreaCd.substring(0,2) == response.data[i].CODE_VALUE.substring(0,2)){
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, false);
+		}
+	}
+	if ( hideAreaCd!="" ) fn_comm_biz_areaCode("B", hideAreaCd, callback_select_guCdSetAction, "guCd_upt");//구코드
+};
+var callback_select_guCdSetAction = function(response, statusText, selectId) {
+	var hideAreaCd = $("#hideAreaCd").val();
+	
+	$("#" + selectId + " option").remove();
+	$("#" + selectId).addOption("","선택하세요", false);
+	for ( var i = 0; i < response.data.length; i++) {
+		if( hideAreaCd.substring(0,5) == response.data[i].CODE_VALUE.substring(0,5) ){
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, false);
+		}
+	}
+	fn_comm_biz_areaCode("C", hideAreaCd, callback_select_dongCdSetAction, "dongCd_upt");//구코드
+};
+var callback_select_dongCdSetAction = function(response, statusText, selectId) {
+	var hideDongCd = $("#hideDongCd").val();
+	
+	$("#" + selectId + " option").remove();
+	$("#" + selectId).addOption("","선택하세요", false);
+	for ( var i = 0; i < response.data.length; i++) {
+		if( hideDongCd == response.data[i].CODE_VALUE ){
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, false);
+		}
+	}
+};
+/**
+ * 지자체정보 목록조회 결과를 셀렉트박스로 표시한다.(readonly) - 답글용
+ * return 받은값 selected 해줌
+ * @param selectId 셀렉트 가 생성될 아이디
+ */
+var callback_readonly_arecCdAction = function(response, statusText, selectId) {
+	var hideAreaCd = $("#hideAreaCd").val();
+	
+	$("#" + selectId + " option").remove();
+	$("#" + selectId).addOption("","선택하세요", false);
+	for ( var i = 0; i < response.data.length; i++) {
+		if( hideAreaCd.substring(0,2) == response.data[i].CODE_VALUE.substring(0,2)){
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, false);
+		}
+	}
+	$("#" + selectId).attr("disabled",true);
+	if ( hideAreaCd!="" ) fn_comm_biz_areaCode("B", hideAreaCd, callback_readonly_guCdAction, "guCd_upt");//구코드
+};
+var callback_readonly_guCdAction = function(response, statusText, selectId) {
+	var hideAreaCd = $("#hideAreaCd").val();
+	
+	$("#" + selectId + " option").remove();
+	$("#" + selectId).addOption("","선택하세요", false);
+	for ( var i = 0; i < response.data.length; i++) {
+		if( hideAreaCd.substring(0,5) == response.data[i].CODE_VALUE.substring(0,5) ){
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, false);
+		}
+	}
+	$("#" + selectId).attr("disabled",true);
+	fn_comm_biz_areaCode("C", hideAreaCd, callback_readonly_dongCdAction, "dongCd_upt");//구코드
+};
+var callback_readonly_dongCdAction = function(response, statusText, selectId) {
+	var hideDongCd = $("#hideDongCd").val();
+	
+	$("#" + selectId + " option").remove();
+	$("#" + selectId).addOption("","선택하세요", false);
+	for ( var i = 0; i < response.data.length; i++) {
+		if( hideDongCd == response.data[i].CODE_VALUE ){
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE, response.data[i].CODE_NM, false);
+		}
+	}
+	$("#" + selectId).attr("disabled",true);
+};
+
+/************************************************************************
+함수명 : fn_comm_biz_tbcmcd_select  
+설 명 : TB_CMCD  테이블의 공통코드 목록을 구분값으로 조회해온다. selectbox,input,radio setting에 사용
+인 자 : codeId( 코드구분값 ) callback( 리턴함수 ), selectId(결과를 나타낼 element Id)
+사용법 : fn_comm_biz_tbcmcd_select(codeId, callback, selectId)
+수정일 수정자 수정내용
+------ ------ -------------------
+************************************************************************/
+function fn_comm_biz_tbcmcd_select(codeId, callback, selectId) {
+	trionsoft.ajaxCall("/comm/getTbCmcdListAjax.do?codeId="+codeId
+						,null
+						,null
+						,"json"
+						,false
+						,null
+						,selectId
+						,callback);
+}
+/**
+ * 목록조회 결과를 셀렉트박스로 표시한다.(default= 전체조건)
+ * return 받은값 selected 해줌
+ * @param selectId 셀렉트 가 생성될 아이디
+ */
+var callback_select_searchAddAction = function(response, statusText, selectId) {
+	var arrayData = selectId.split("/");
+	var selectId = arrayData[0];
+	var returnData = arrayData[1];
+	var returnOpVal = arrayData[2];
+	var returnOpNm = arrayData[3];
+	
+	$("#" + selectId + " option").remove();
+	$("#" + selectId).addOption("","전체", false);
+	$("#" + selectId).addOption(returnOpVal,returnOpNm, true);
+	for ( var i = 0; i < response.data.length; i++) {
+		if(returnData == response.data[i].CODE_VALUE){
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE,
+					response.data[i].CODE_NM, true);
+		}else{
+			$("#" + selectId).addOption(response.data[i].CODE_VALUE,
+				response.data[i].CODE_NM, false);
+		}
+	}
+
+};
+/**
+ * 게시판 목록
+ * @param callback
+ * @param selectId
+ */
+function fn_comm_biz_bbsList(bbsId, callback, selectId) {
+	trionsoft.ajaxCall("/comm/getBbsIdListAjax.do?bbsId="+bbsId
+			,null
+			,null
+			,"json"
+			,false
+			,null
+			,selectId
+			,callback);
+}
+
+
+function fn_biz_areaNm_select(areaCd, callback, selectId) {
+	trionsoft.ajaxCall("/comm/getzipListAjax.do?areaCd="+escape(encodeURIComponent(areaCd))  
+					,null
+					,null
+					,"json"
+					,false
+					,null
+					,selectId
+					,callback);
+}
+
+
+var callback_select_areaNm = function(response, statusText, selectId) {
+var arrayData = selectId.split("/");
+var selectId = arrayData[0];
+var returnData = arrayData[1];
+
+$("#" + selectId + " option").remove().end();
+
+$("#" + selectId).append("<option value=''>전체</option>");
+
+//$("#" + selectId).addOption("","전체", false);
+for ( var i = 0; i < response.data.length; i++) {
+	if(returnData == response.data[i].CODE_VALUE){
+		$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"' selected>"+response.data[i].CODE_NM+"</option>");
+		//			$("#" + selectId).addOption(response.data[i].CODE_VALUE,
+//				response.data[i].CODE_NM, true);
+	}else{
+		$("#" + selectId).append("<option value='"+response.data[i].CODE_VALUE+"'>"+response.data[i].CODE_NM+"</option>");
+//		$("#" + selectId).addOption(response.data[i].CODE_VALUE,
+//			response.data[i].CODE_NM, false);
+	}
+}
+
+};
+
+function checkAgeChild(pid1, pid2) {
+	check_man = false;       // 나이를 검사합니다(만10 ~ 19세). true-포함, false-미포함
+	var b_Year;
+	if(pid2.charAt(0) == "0") { b_Year = "19"; }
+	if(pid2.charAt(0) == "1") { b_Year = "19"; }
+	if(pid2.charAt(0) == "2") { b_Year = "19"; }
+	if(pid2.charAt(0) == "3") { b_Year = "20"; }
+	if(pid2.charAt(0) == "4") { b_Year = "20"; }
+	if(pid2.charAt(0) == "5") { b_Year = "19"; }
+	if(pid2.charAt(0) == "6") { b_Year = "19"; }
+	if(pid2.charAt(0) == "7") { b_Year = "20"; }
+	if(pid2.charAt(0) == "8") { b_Year = "20"; }
+	
+	var chkDate = b_Year + pid1.substr(0,2);
+	var now = new Date();
+	var nowDate = ""+now.getFullYear();
+	var age = 6+"";
+	
+	if (nowDate - chkDate >= 6) 
+		check_man = true;
+	
+	return check_man;
+}
+
+function selectIssBox(code, tagId) {
+	
+	var issCd = $("#"+tagId).val();
+	
+	if (issCd != 'A' && issCd != 'C' && issCd != 'D') {
+		if (code == "001" && issCd != "4") {
+			$("#"+tagId).val("4");
+		} else if (code == "002" && issCd != "5") {
+			$("#"+tagId).val("5");
+		} else if ((code == "003" && issCd != "6" && issCd != "B")) {
+			$("#"+tagId).val("6");
+		} else if (code == "007" && issCd != "7") {
+			$("#"+tagId).val("7");
+		} else if (code == "008" && issCd != "9") {
+			$("#"+tagId).val("9");
+		} else if (code == "010" && issCd != "0") {
+			$("#"+tagId).val("0");
+		} else if (code == "11" && issCd != "E") {
+			$("#"+tagId).val("E");
+		} else if (code == "12" && issCd != "F") {
+			$("#"+tagId).val("F");
+		} else if (code == "13" && issCd != "G") {
+			$("#"+tagId).val("G");
+		} else if (code == "14" && issCd != "H") {
+			$("#"+tagId).val("H");
+		}    
+	}
+}
+
+function checkTeenager(pid1, pid2) {
+	
+	check_man = false;       // 나이를 검사합니다(만10 ~ 19세). true-포함, false-미포함
+	var b_Year;
+	if(pid2.charAt(0) == "0") { b_Year = "19"; }
+	if(pid2.charAt(0) == "1") { b_Year = "19"; }
+	if(pid2.charAt(0) == "2") { b_Year = "19"; }
+	if(pid2.charAt(0) == "3") { b_Year = "20"; }
+	if(pid2.charAt(0) == "4") { b_Year = "20"; }
+	if(pid2.charAt(0) == "5") { b_Year = "19"; }
+	if(pid2.charAt(0) == "6") { b_Year = "19"; }
+	if(pid2.charAt(0) == "7") { b_Year = "20"; }
+	if(pid2.charAt(0) == "8") { b_Year = "20"; }
+	
+	var chkDate = b_Year + pid1.substr(0,2);
+	var now = new Date();
+	var nowDate = ""+now.getFullYear();
+	var age = 6+"";
+	
+	if ((6 <= nowDate - chkDate) && (nowDate - chkDate <= 18)) 
+		check_man = true;
+	
+	return check_man;
+}
+
+/**
+ * 기간(일별) textbox  조회
+ * @param btnSearch 조회 이벤트
+ * @return
+ */
+function fn_btnSearch_day(btnSearch, startDt, endDte) {
+	var sDt = $("#"+startDt).val();
+	var eDt = $("#"+endDte).val();
+	
+	if ($.trim(sDt) == "" || sDt == null) {
+ 		alert($("#"+startDt)[0].title+"을 입력해 주세요.");
+		$("#"+startDt).focus();
+ 		return false;
+
+	}else if ( $.trim(eDt) == "" || eDt == null) {
+ 		alert($("#"+endDte)[0].title+"을 입력해 주세요.");
+		$("#"+endDte).focus();
+		return false;
+
+	}else{
+		if (fn_comm_replaceStr(sDt,"-","").length!="8"){
+			alert($("#"+startDt)[0].title+"을 정확한 일자로 입력해 주세요.");
+			$("#"+startDt).val("");
+			$("#"+startDt).focus();
+			return false;
+		}
+		if (fn_comm_replaceStr(eDt,"-","").length!="8"){
+			alert($("#"+endDte)[0].title+"을 정확한 일자로 입력해 주세요.");
+			$("#"+endDte).val("");
+			$("#"+endDte).focus();
+			return false;		
+		}
+		if (trionsoft.isNumber(fn_comm_replaceStr(sDt,"-",""))==false){
+			alert($("#"+startDt)[0].title+"을 정확한 일자로 입력해 주세요.");
+			$("#"+startDt).val("");
+			$("#"+startDt).focus();
+			return false;
+		}
+		if (trionsoft.isNumber(fn_comm_replaceStr(eDt,"-",""))==false){		
+			alert($("#"+endDte)[0].title+"을 정확한 일자로 입력해 주세요.");
+			$("#"+endDte).val("");
+			$("#"+endDte).focus();
+			return false;
+	 	}
+		
+		if(!fn_comm_validDate(fn_comm_replaceStr(sDt,"-",""))){
+			alert($("#"+startDt)[0].title+"을 정확한 일자로 입력해 주세요.");
+			$("#"+startDt).val("");
+			$("#"+startDt).focus();
+			return false;
+		}
+		if(!fn_comm_validDate(fn_comm_replaceStr(eDt,"-",""))){
+			alert($("#"+endDte)[0].title+"을 정확한 일자로 입력해 주세요.");
+			$("#"+endDte).val("");
+			$("#"+endDte).focus();
+			return false;
+		}
+				
+		if(fn_comm_replaceStr(sDt,"-","") > fn_comm_replaceStr(eDt,"-","")){
+			alert($("#"+startDt)[0].title +"이 "+$("#"+endDte)[0].title+"보다 미래일 수 없습니다.\n다시 입력해 주세요");
+			$("#"+endDte).focus();
+			return false;
+		}
+	}
+	btnSearch();
+}
+
+/**
+ * 기간(월별) textbox  조회
+ * @param btnSearch 조회 이벤트
+ * @return
+ */
+function fn_btnSearch_month(btnSearch, startDt, endDte) {
+	var sDt = $("#"+startDt).val();
+	var eDt = $("#"+endDte).val();
+
+	if ($.trim(sDt) == "" || sDt == null) {
+		alert($("#"+startDt)[0].title+"을 입력해 주세요.");
+		$("#"+startDt).focus();
+		return false;
+
+	}else if ( $.trim(eDt) == "" || eDt == null) {
+		alert($("#"+endDte)[0].title+"을 입력해 주세요.");
+		$("#"+endDte).focus();
+		return false;
+
+	}else{
+		if (fn_comm_replaceStr(sDt,"-","").length!="6"){
+			alert($("#"+startDt)[0].title+"을 정확한 월로 입력해 주세요.");
+			$("#"+startDt).val("");
+			$("#"+startDt).focus();
+			return false;
+		}
+		if (fn_comm_replaceStr(eDt,"-","").length!="6"){
+			alert($("#"+endDte)[0].title+"을 정확한 월로 입력해 주세요.");
+			$("#"+endDte).val("");
+			$("#"+endDte).focus();
+			return false;
+		}
+		if (trionsoft.isNumber(fn_comm_replaceStr(sDt,"-",""))==false){
+			alert($("#"+startDt)[0].title+"을 정확한 월로 입력해 주세요.");
+			$("#"+startDt).val("");
+			$("#"+startDt).focus();
+			return false;
+		}
+		if (trionsoft.isNumber(fn_comm_replaceStr(eDt,"-",""))==false){
+			alert($("#"+endDte)[0].title+"을 정확한 월로 입력해 주세요.");
+			$("#"+endDte).val("");
+			$("#"+endDte).focus();
+			return false;
+		}
+
+		if(!fn_comm_validYm(fn_comm_replaceStr(sDt,"-",""))){
+			alert($("#"+startDt)[0].title+"을 정확한 월로 입력해 주세요.");
+			$("#"+startDt).val("");
+			$("#"+startDt).focus();
+			return false;
+		}
+		if(!fn_comm_validYm(fn_comm_replaceStr(eDt,"-",""))){
+			alert($("#"+endDte)[0].title+"을 정확한 월로 입력해 주세요.");
+			$("#"+endDte).val("");
+			$("#"+endDte).focus();
+			return false;
+		}
+
+		if(fn_comm_replaceStr(sDt,"-","") > fn_comm_replaceStr(eDt,"-","")){
+			alert($("#"+startDt)[0].title +"이 "+$("#"+endDte)[0].title+"보다 미래일 수 없습니다.\n다시 입력해 주세요");
+			$("#"+endDte).focus();
+			return false;
+		}
+	}
+	btnSearch();
+}
+
+/**
+ * 검색조건 날짜세팅 (시작일~종료일별)
+ * @param startDtId	 시작날짜 아이디
+ * @param endDtId	 종료날짜 아이디
+ * @param div		 	Y:연,M:월,D:일
+ * @param gap		 	현재날짜와의 차이
+ */
+function fn_comm_seacrhSetDate(startDtId, endDtId, sDtId, eDtId, div, gap){
+	var dt = new Date();
+	
+	if (div == "D") 
+		dt.setDate(dt.getDate() - gap);
+	
+	else if (div == "M") 
+		dt.setMonth(dt.getMonth() - gap);
+	
+	else if (div == "Y") 
+		dt.setFullYear(dt.getFullYear() - gap);
+
+	if (gap > 0)
+		dt.setDate(dt.getDate()+1);
+
+	$("#"+startDtId).val(fn_date_yyyymmdd(dt));
+	$("#"+sDtId).val((fn_date_yyyymmdd(dt)).split("-").join(""));
+	$("#"+endDtId).val(fn_comm_getyyyyMMdd());
+	$("#"+eDtId).val((fn_comm_getyyyyMMdd()).split("-").join(""));
+}
+
+/**
+ * 지역별 코드
+ * @param 우편번호
+ */
+function fn_area_code(zipNo) {
+
+	var areaNo = Number(zipNo.substring(0, 2));
+	var areaCd = "SU";
+	
+	if (areaNo >= 1  && areaNo <= 9)
+		areaCd = "SU";
+	else if (areaNo >= 10 && areaNo <= 20)
+		areaCd = "GG";
+	else if (areaNo >= 21 && areaNo <= 23)
+		areaCd = "IC";
+	else if (areaNo >= 24 && areaNo <= 26)
+		areaCd = "GW";
+	else if (areaNo >= 27 && areaNo <= 29)
+		areaCd = "CB";
+	else if (areaNo == 30)
+		areaCd = "SJ";
+	else if (areaNo >= 31 && areaNo <= 33)
+		areaCd = "CN";
+	else if (areaNo >= 34 && areaNo <= 35)
+		areaCd = "DJ";
+	else if (areaNo >= 36 && areaNo <= 40)
+		areaCd = "GB";
+	else if (areaNo >= 41 && areaNo <= 43)
+		areaCd = "DG";
+	else if (areaNo >= 44 && areaNo <= 45)
+		areaCd = "US";
+	else if (areaNo >= 46 && areaNo <= 49)
+		areaCd = "BS";
+	else if (areaNo >= 50 && areaNo <= 53)
+		areaCd = "GN";
+	else if (areaNo >= 54 && areaNo <= 56)
+		areaCd = "JB";
+	else if (areaNo >= 57 && areaNo <= 60)
+		areaCd = "JN";
+	else if (areaNo >= 61 && areaNo <= 62)
+		areaCd = "GJ";
+	else if (areaNo == 63)
+		areaCd = "JJ";
+	
+	return areaCd;
+}
+
+//2020-09-25 psy 우클릭 방지
+function disableclick(event){
+	if(event.button == 2){
+		alert("해당 페이지에서는 우클릭을 할 수 없습니다.");
+		return false;
+	}
+}
+
+/**
+ *  패스워드 입력 체크 이벤트 함수
+ */
+function fn_checkPasswd(pw) {
+	 var alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+	 var number = "1234567890";
+	 var sChar = "-_=+\|()*&^%$#@!~`?></;,.:'";
+	 var sCharCheck = false;
+	 var alphaCheck = false;
+	 var numberCheck = false;
+	 var checkCount = 0;
+	 if(9 <= pw.length && pw.length <= 16){
+		for(var i=0; i<pw.length; i++){
+			if(sChar.indexOf(pw.charAt(i)) != -1){
+			 sCharCheck = true;
+			}
+			if(alpha.indexOf(pw.charAt(i)) != -1){
+			 alphaCheck = true;
+			}
+			if(number.indexOf(pw.charAt(i)) != -1){
+			 numberCheck = true;
+			}
+	  	}//for
+	  
+	    if (sCharCheck == true) {
+	    	checkCount++;
+	    }
+	  
+		if (alphaCheck == true) {
+			checkCount++;				  
+		}
+		
+		if (numberCheck == true) {
+			checkCount++; 
+		}
+
+		var cnt2=1,cnt3=1;
+
+		for(i=0;i < pw.length;i++){
+			var temp_pass1 = pw.charAt(i);
+	
+			var next_pass = (parseInt(temp_pass1.charCodeAt(0)))+1;
+			
+			var temp_p = pw.charAt(i+1);
+			var temp_pass2 = (parseInt(temp_p.charCodeAt(0)));
+			
+			if (temp_pass2 == next_pass)
+				cnt2 = cnt2 + 1;
+			else
+				cnt2 = 1;
+			if (temp_pass1 == temp_p)
+				cnt3 = cnt3 + 1;
+			else
+				cnt3 = 1;
+			if (cnt2 > 3) break;
+			if (cnt3 > 3) break;
+		}
+		
+		if (cnt2 > 3){
+				return "연속된 문자나 순차적인 숫자를 4개이상 사용해서는 안됩니다.";
+		}
+		if (cnt3 > 3){
+				return "반복된 문자/숫자를 4개이상 사용해서는 안됩니다.";
+		}
+		if(checkCount < 3){
+			return "9~16자 영문,숫자,특수문자를 조합해주세요";
+		} else {
+			return "비밀번호 사용으로 적합합니다.";
+		}
+	}else{
+		return "9~16자 영문,숫자,특수문자를 조합해주세요";
+	}
+}
+
+/**
+ *  패스워드 유효성 체크
+ */
+function fn_validationPasswd(pw) {
+	 var alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+	 var number = "1234567890";
+	 var sChar = "-_=+\|()*&^%$#@!~`?></;,.:'";
+	 var sCharCheck = false;
+	 var alphaCheck = false;
+	 var numberCheck = false;
+	 var checkCount = 0;
+	 if(9 <= pw.length && pw.length <= 16){
+		for(var i=0; i<pw.length; i++){
+			if(sChar.indexOf(pw.charAt(i)) != -1){
+			 sCharCheck = true;
+			}
+			if(alpha.indexOf(pw.charAt(i)) != -1){
+			 alphaCheck = true;
+			}
+			if(number.indexOf(pw.charAt(i)) != -1){
+			 numberCheck = true;
+			}
+	  	}//for
+	  
+	    if (sCharCheck == true) {
+	    	checkCount++;
+	    }
+	  
+		if (alphaCheck == true) {
+			checkCount++;				  
+		}
+		
+		if (numberCheck == true) {
+			checkCount++; 
+		}
+
+		var cnt2=1,cnt3=1;
+
+		for(i=0;i < pw.length;i++){
+			var temp_pass1 = pw.charAt(i);
+	
+			var next_pass = (parseInt(temp_pass1.charCodeAt(0)))+1;
+			
+			var temp_p = pw.charAt(i+1);
+			var temp_pass2 = (parseInt(temp_p.charCodeAt(0)));
+			
+			if (temp_pass2 == next_pass)
+				cnt2 = cnt2 + 1;
+			else
+				cnt2 = 1;
+			if (temp_pass1 == temp_p)
+				cnt3 = cnt3 + 1;
+			else
+				cnt3 = 1;
+			if (cnt2 > 3) break;
+			if (cnt3 > 3) break;
+		}
+		
+		if (cnt2 > 3){
+				alert("비밀번호에 연속된 문자나 순차적인 숫자를 4개이상 사용해서는 안됩니다.");
+				$("#passWord").val("");
+				  $("#passwordconfirm").val("");
+				  $("#passWord").focus();
+				return false;
+		}
+		if (cnt3 > 3){
+				alert("비밀번호에 반복된 문자/숫자를 4개이상 사용해서는 안됩니다.");
+				 $("#passWord").val("");
+				  $("#passwordconfirm").val("");
+				  $("#passWord").focus();
+				return false;
+		}
+		
+		if(checkCount < 3){
+			$("#passWord").val("");
+			$("#passwordconfirm").val("");
+			$("#passWord").focus();
+			alert("비밀번호는 9~16자 영문,숫자,특수문자를 조합해주세요");
+			return false;
+		} else {
+			return true;
+		}
+	}else{
+		$("#passWord").val("");
+		$("#passwordconfirm").val("");
+		$("#passWord").focus();
+		alert("비밀번호는 9~16자 영문,숫자,특수문자를 조합해주세요");
+		return false;
+	}
+}
+
+/**
+ *  패스워드 입력 체크 이벤트 함수 - 계좌제 사이트 비밀번호 생성 규칙
+ *  1. 영문(대/소문자 구분), 숫자, 특수문자 각1개 이상 포함하여 9~16자 이내
+ *  2. 아이디와 동일한 비밀번호 불가
+ *  ->아이디 포함X
+ *  3. 생년월일/휴대폰번호와 동일한 비밀번호 불가
+ *  - 전화번호 8자리( 010 을 제외한 번호) 포함 불가
+ *  - 생년월일 6자리(연도 두자리, 월 두자리, 일 두자리) 포함 불가
+ *  4. 등록가능한 특수문자  ~, !, @, #, $, %, ^, &, *, (, ), _, +, ?
+ *  5. 공백 입력 불가
+ */
+function fn_checkLearnAccPwd(pw, id, hpNo, birth) {
+	 var alphaUpper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+	 var alphaLower = "abcdefghijklmnopqrstuvwxyz";
+	 var number = "1234567890";
+	 var sChar = "~!@#$%^&*()_+?";
+	 var sCharCheck = false;
+	 var alphaUpCheck = false;
+	 var alphaLowCheck = false;
+	 var numberCheck = false;
+	 var etcCheck = true; 
+	 var checkCount = 0;
+	 if(9 <= pw.length && pw.length <= 16){
+		for(var i=0; i<pw.length; i++){
+			if(sChar.indexOf(pw.charAt(i)) != -1){
+				sCharCheck = true;
+			}
+			if(alphaUpper.indexOf(pw.charAt(i)) != -1){
+				alphaUpCheck = true;
+			}
+			if(alphaLower.indexOf(pw.charAt(i)) != -1){
+				alphaLowCheck = true;
+			}
+			if(number.indexOf(pw.charAt(i)) != -1){
+				numberCheck = true;
+			}
+			if((alphaUpper+alphaLower+number+sChar).indexOf(pw.charAt(i)) == -1) {
+				etcCheck = false;
+			}
+	  	}//for
+	  
+	    if (sCharCheck == true) {
+	    	checkCount++;
+	    }
+	  
+		if (alphaUpCheck == true) {
+			checkCount++;				  
+		}
+		
+		if (alphaLowCheck == true) {
+			checkCount++;				  
+		}
+		
+		if (numberCheck == true) {
+			checkCount++; 
+		}
+		
+		if (etcCheck == true) {
+			checkCount++; 
+		}
+
+		var cnt2=1,cnt3=1;
+
+		for(i=0;i < pw.length;i++){
+			var temp_pass1 = pw.charAt(i);
+	
+			var next_pass = (parseInt(temp_pass1.charCodeAt(0)))+1;
+			
+			var temp_p = pw.charAt(i+1);
+			var temp_pass2 = (parseInt(temp_p.charCodeAt(0)));
+			
+			if (temp_pass2 == next_pass)
+				cnt2 = cnt2 + 1;
+			else
+				cnt2 = 1;
+			if (temp_pass1 == temp_p)
+				cnt3 = cnt3 + 1;
+			else
+				cnt3 = 1;
+			if (cnt2 > 3) break;
+			if (cnt3 > 3) break;
+		}
+		
+		if (cnt2 > 3){
+			return "연속된 문자나 순차적인 숫자를 4개이상 사용해서는 안됩니다.";
+		}
+		if (cnt3 > 3){
+			return "반복된 문자/숫자를 4개이상 사용해서는 안됩니다.";
+		}
+		if (!!id && pw.indexOf(id) > -1) {
+			return "아이디를 포함 할 수 없습니다.";
+		}
+		if (!!hpNo && pw.indexOf(hpNo) > -1) {
+			return "휴대폰번호를 포함 할 수 없습니다.";
+		}
+		if (!!birth && pw.indexOf(birth) > -1) {
+			return "생년월일을 포함 할 수 없습니다.";
+		}
+		
+		if(checkCount < 5){
+			return "9~16자 영문,숫자,특수문자를 조합해주세요";
+		} else {
+			return "비밀번호 사용으로 적합합니다.";
+		}
+	}else{
+		return "9~16자 영문,숫자,특수문자를 조합해주세요";
+	}
+}
+
+//saveId 사용여부 
+var flagSaveId = true;
+/*로그인시 기관권한을 체크하기 위한 Ajax*/
+function fnCheckLogin(vSaveId){
+	if($('#id').val() == ''){
+		alert('아이디를 입력해 주세요.');
+		$('#id').focus();
+		return;
+	}
+	
+	if($('#password').val() == ''){
+		alert('비밀번호를 입력해 주세요.');
+		$('#password').focus();
+		return;
+	}
+	
+	flagSaveId = vSaveId;
+	//fnSelectKey(callback_SelectKey);
+	callback_SelectKey();
+}
+async function callback_SelectKey() {
+	var password = $("#password").val();
+	var encData = (await getEncData(password)).data;
+	document.loginForm.enpassword.value = encData;
+	
+	trionsoft.ajaxCall("/main/selectCheckIdAjax.do",
+			$("#loginForm"),
+			null,
+			"json",
+			false,
+			null,
+			null,
+		callback_actionLogin);
+}
+
+var callback_actionLogin = function(response, statusText) {
+	if("success" == response.data.returnMsg){
+		var authorCode = response.data.authorCode;
+		if(("ROLE_CERT_EDU" == authorCode || "ROLE_EDU" == authorCode))
+		{
+			//보조휴대전화번호를 추가하여 선택해 인증받을수 있도록 추가_210803
+			$("#mberHpNo").html("<option value='"+response.data.hpNo+"'>"+ response.data.areaHpNo + " - **** - " + response.data.endHpNo +"</option>");
+			if (response.data.hpNo2 != null && response.data.hpNo2 != "") {
+				$("#mberHpNo").append("<option value='"+response.data.hpNo2+"'>"+ response.data.areaHpNo2 + " - **** - " + response.data.endHpNo2 +"</option>");
+			}
+			
+			var emailAdress = "";
+			var emailAdress2 = "";
+			var email = "";
+			var email2 = "";
+			
+			if(response.data.mberEmailAdres != null && response.data.mberEmailAdres != "") {
+				emailAdress = response.data.mberEmailAdres;
+			}
+			if(response.data.mberEmailAdres2 != null && response.data.mberEmailAdres2 != "") {
+				emailAdress2 = response.data.mberEmailAdres2;	
+			}
+			if(emailAdress != "") {
+				email = emailAdress.substring(0,emailAdress.indexOf('@')-2)+"**@"+emailAdress.substring(emailAdress.indexOf('@')+1,emailAdress.length);
+				$("#mberEmail").html("<option value='"+emailAdress+"'>"+ email+"</option>");
+			}
+
+			if(emailAdress2 != "") {
+				email2 = emailAdress2.substring(0,emailAdress2.indexOf('@')-2)+"**@"+emailAdress2.substring(emailAdress2.indexOf('@')+1,emailAdress2.length)
+				$("#mberEmail").append("<option value='"+emailAdress2+"'>"+ email2+"</option>");
+			}
+			
+			//init
+			/*
+			$("#loginAuthTypeTab1").show();
+			$("#loginAuthTypeTab2").hide();
+			$('#authTypeSms').attr("checked",true);
+			$('#authTypeEmail').attr("checked",false);
+			$("#authTypeSms").attr("disabled",false);
+			$("#authTypeEmail").attr("disabled",false);
+			*/
+			$("#loginAuthTypeTab1").hide();
+			$("#loginAuthTypeTab2").show();
+			$('#authTypeSms').attr("checked",false);
+			$('#authTypeEmail').attr("checked",true);
+			$("#authTypeSms").attr("disabled",false);
+			$("#authTypeEmail").attr("disabled",false);
+			fnLoginAuthTypeClick('SMS');
+			
+			/*
+			//휴대폰정보없고 이메일정보만 있을 때 disabled 처리
+			if(((response.data.hpNo == "" || response.data.hpNo == null)
+					&& (response.data.hpNo2 == "" || response.data.hpNo2 == null))
+					&& (emailAdress != "" || emailAdress2 != "")) {
+				$("#loginAuthTypeTab1").hide();
+				$("#loginAuthTypeTab2").show();
+				fnLoginAuthTypeClick('EMAIL');
+				$("#authTypeSms").attr("disabled",true);
+				$("#authTypeEmail").attr("disabled",false);
+			}
+			
+			//이메일정보없고 휴대폰정보만 있을 때 disabled 처리
+			if(((response.data.hpNo != "" && response.data.hpNo != null)
+					|| (response.data.hpNo2 != "" && response.data.hpNo2 != null)) 
+					&& (emailAdress == "" && emailAdress2 == "")) {
+				$("#loginAuthTypeTab1").show();
+				$("#loginAuthTypeTab2").hide();
+				fnLoginAuthTypeClick('SMS');
+				$("#authTypeSms").attr("disabled",false);
+				$("#authTypeEmail").attr("disabled",true);
+			}
+			*/
+			/*$('#dvCert').dialog({
+	            resizable  : false,
+				modal      : true,
+				position : { my: "center", at: "center", of: window },
+				width      : '350',
+				height     : '310',
+				style      :'border-bottom:2px solid #333;',
+				open : function(event, ui){
+			    $(this).dialog().parents(".ui-dialog").find(".ui-dialog-titlebar").remove();
+			    },
+			    close : function(){
+				    $(this).dialog('close');
+				}
+			});*/
+			
+			//테스트 광역시는 아이디 패스워드만으로 로그인처리
+			if(response.data.admCd == '9900') {
+				actionLogin();
+			} else if(response.data.admCd != '9900') {
+				$('#dvCert').show();
+			}
+			
+		}else if(("ROLE_SUPER_ADMIN" == authorCode || "ROLE_ADMIN" == authorCode || "ROLE_SYSTEM" == authorCode || "ROLE_CALL" == authorCode || "ROLE_LOCAL_ADMIN" == authorCode|| "ROLE_PWDBS_MANAGER" == authorCode)){
+			alert("로그인 시도가 부적합 합니다.");
+		}else{
+			actionLogin();
+		}
+	}else{
+		alert(response.data.msg);
+	}
+}
+
+function actionLogin() {
+	if(flagSaveId)
+		saveid(document.loginForm);
+	
+	if (!!!document.loginForm.id.value) {
+        alert("아이디를 입력하세요");
+    } else if (!!!document.loginForm.password.value) {
+        alert("비밀번호를 입력하세요");
+    } else {
+        document.loginForm.action="/uat/uia/actionLogin.do";
+        document.loginForm.submit();
+    }
+}
+
+function saveid(form) {
+    var expdate = new Date();
+    // 기본적으로 30일동안 기억하게 함. 일수를 조절하려면 * 30에서 숫자를 조절하면 됨
+    if (form.checkId.checked)
+        expdate.setTime(expdate.getTime() + 1000 * 3600 * 24 * 30); // 30일
+    else
+        expdate.setTime(expdate.getTime() - 1); // 쿠키 삭제조건
+    setCookie("saveid", form.id.value, expdate);
+}
+
+function setCookie (name, value, expires) {
+    document.cookie = name + "=" + escape (value) + "; path=/; expires=" + expires.toGMTString();
+}
+
+function getCookie(Name) {
+    var search = Name + "=";
+    if (document.cookie.length > 0) { // 쿠키가 설정되어 있다면
+        offset = document.cookie.indexOf(search);
+        if (offset != -1) { // 쿠키가 존재하면
+            offset += search.length;
+            // set index of beginning of value
+            end = document.cookie.indexOf(";", offset);
+            // 쿠키 값의 마지막 위치 인덱스 번호 설정
+            if (end == -1)
+                end = document.cookie.length;
+            return unescape(document.cookie.substring(offset, end));
+        }
+    }
+    return "";
+}
+
+function getid(form) {
+    form.checkId.checked = ("" != (form.id.value = getCookie("saveid")));
+}
+
+/*로그인 시 인증번호확인 */
+function fnCompareCertSms(){
+	if(!!!$("#certSeq").val()){
+		alert("인증번호를 전송을 해주세요.");
+		return;
+	}
+	
+	if(!!!$("#certSummary").val()){
+		alert("인증번호를 입력해 주세요.");
+		return;
+	}
+	
+	if($("#certSummary").val().length != 6){
+		alert("인증번호는 6자리 입니다.");
+		return;
+	}
+	
+	trionsoft.ajaxCall("/comm/certSmsChkAjax.do",
+			$("#frmEmailCert"),
+			null,
+			"json",
+			false,
+			null,
+			null,
+		callback_compareCertSms);
+}
+
+var callback_compareCertSms  = function(response, statusText) {
+	if(response.data > 0){
+		$("#dvCert").hide();
+		/* 2019.02.26 psy 추가 
+		 * 2022.02.09 jsa 준수사항 동의 컬럼 추가 - 연도별 관리 위해 테이블, 컬럼, 전체 쿼리 수정 */
+		var reqId = $('#hidId').val();
+		$.ajax({
+			type : 'POST',
+	        url : "/main/selectOrganAgreeInfoAjax.do",
+	        data : {"reqId" : reqId, "codeId" : 'COM222'},
+	        dataType : "json",
+	        success : function (reponse) {
+	        	// 준수사항 동의 컬럼
+	        	var organInfoUpdateYn = reponse.data.organInfoUpdateYn;
+        		$('#hidOrganInfoUpdateYn').val(organInfoUpdateYn);
+        		// 정보보안서약서(관리자용) 서약
+        		var infoSecuOathUseYn = reponse.data.infoSecuOathUseYn;
+        		$('#hidInfoSecuOathUseYn').val(infoSecuOathUseYn);
+        		// 개인정보처리위탁계약서
+        		var privTrustCntrtUseYn = reponse.data.privTrustCntrtUseYn;
+        		$('#hidPrivTrustCntrtUseYn').val(privTrustCntrtUseYn);
+
+        		// 사용기관 현행화 참여여부
+        		//var organActualizeYnCnt = response.data.organActualizeYnCnt;
+        		//$('#hidOrganActualizeYnCnt').val(organActualizeYnCnt);
+        		//alert(organActualizeYnCnt);
+        		// 사용기관 현행화 참여여부
+        		var organActualizeYn = reponse.data.organActualizeYn;
+        		$('#hidOrganActualizeYn').val(organActualizeYn);
+       		
+	        	if( reponse.data.privUseYn == 'N'){
+	        		fnListModal('formModal','850','300','formModal',null,'/orgReq/privAgreeYnPopup.do?reqId='+reqId,'');
+	        	}
+	        	//서약서 동의 별도 페이지 분리 24.01.16
+	        	//2022-10-21 by song
+	        	// else if(reponse.data.infoSecuOathUseYn == 'N'){
+	        	// 	/*2022.09.13 lkw 정보보안서약서(관리자용) 서약여부 */
+	        	// 	fnInfoSecUseYnAgree();
+	        	// }
+	        	// else if(reponse.data.organInfoUpdateYn == 'N'){
+	        	// 	/*2022.02.09 jsa 준수사항 동의 컬럼 추가 - 연도별 관리 위해 테이블, 컬럼, 전체 쿼리 수정 */
+	        	// 	fnListModal('formModal','850','800','formModal',null,'/orgReq/orgInfoUpdatedYnAgreePopup.do?reqId='+reqId,'');
+	        	// }
+	        	// else if(reponse.data.privTrustCntrtUseYn == 'N'){
+	        	//	/*2022.09.13 lkw 개인정보처리위탁계약서 동의여부 */
+	        	// 	fnPersonInfoTrustUseYnAgree();
+	        	// }
+	        	//else if(reponse.data.organActualizeYn == 'N'){
+	    			//fnListModal('formModal','1100','800',null,'formModal','/orgReq/actualizeYnAgreePopup.do?reqId='+reqId,'');
+		    	//	organActualizeYnAgree();
+	        	//}
+	        	else{
+                	actionLogin();
+	        	}
+	        }
+	    });
+	}else{
+		alert("입력하신 인증번호가 잘못되었습니다. 확인후 다시 입력해 주세요.")
+	}
+}
+
+/*기관인 경우 인증번호 전송 */
+function fnSendCertSms(){
+	$("#frmEmailCert [name='hidId']").val($("#loginForm [name='id']").val());
+	$("#frmEmailCert [name='hidHpNo']").val($("#frmEmailCert [name='mberHpNo'] option:selected").val());
+	
+	
+	var useYn = false; // 연속 전송 방지
+	//useSendCert가 없거나 Y일경우 인증번호 발송
+	
+	if(!$("#useSendCert").length){
+		useYn = true;
+	} else if($("#useSendCert").val() == 'Y'){
+		useYn = true;
+		$("#useSendCert").val("N")	
+		setTimeout(function(){
+			$("#useSendCert").val("Y")
+		}, 120000);
+	}
+	
+	if(useYn){
+		//console.log('인증번호 전송');
+		trionsoft.ajaxCall("/main/sendCertSmsAjax.do",
+				$("#frmEmailCert"),
+				null,
+				"json",
+				false,
+				null,
+				null,
+			callback_sendCertSms);	
+	}else {
+		//console.log('연속 전송 방지');
+		alert('인증번호 전송처리중입니다.\n잠시후에 다시 요청하여 주시기 바랍니다. \n(최대 1~2분 소요예상)');
+	}
+	
+}
+var callback_sendCertSms  = function(response, statusText) {
+	
+	if(response.data == -98) {
+		alert("지정된 시간이내에 반복적인 시도가 5회이상 감지되었습니다.\n잠시 후에 시도해 주세요.");
+		return false;
+	}else {
+		$("#certComment").attr("style","visibility:visible");
+		$("#certSeq").val(response.data);	
+		$("#certSummary").prop("placeholder","전송된 인증번호를 입력해주세요.");
+	}
+}
+
+//대메뉴 이동
+function fn_HeadPageMove(menuNo, chkUrl, topMenuNm){
+	
+	var voucherReqItemListPopup = $("#voucherReqItemListPopup").length;
+	
+	if(voucherReqItemListPopup != 0 && menuNo == "7500000") {
+		$('#voucherReqItemListPopup').show();
+		$("#voucherReqItemListPopup .layer_box").attr("tabindex",0).css('border', '1px dotted black').show().focus();
+	}else {
+		document.selectOne.method = 'post';
+		document.selectOne.topMenuNm.value = topMenuNm; //2021.10.22 top메뉴 현재 표시
+		document.selectOne.menuNo.value = menuNo;
+		document.selectOne.chkURL.value="";
+	    document.selectOne.action = "/Contents.do";
+	    document.selectOne.submit();
+	}
+}
+
+/* 	
+ * 서브메뉴 이동
+ * 2020.06.08 psy 수정
+ * 2021.10.22 jsa 수정 - 탑메뉴에 색상번화
+ * 개인정보처리방침 이력 페이지를 관리하기 위한 privNum 파라미터 추가
+ */
+function fn_subPageMove(menuNo, chkUrl, topMenuNm, privNum){
+	
+	var voucherReqItemListPopup = $("#voucherReqItemListPopup").length;
+	var path = window.location.pathname;
+	var regYn = false;
+	var eduYn = false;
+	var mainYn = false;
+	
+	if (path.includes("/reg/")) {
+		path = path.match(/^\/reg\/([a-zA-Z]+)/)[0];
+		regYn = true;
+	}
+	
+	if ((path.includes("/edu/") || path.includes("/edu")) && !path.includes("/admin")) {
+		eduYn = true;
+	}
+	
+	if (path.includes("/main/") || path.includes("/main")) {
+		mainYn = true;
+	}
+	
+	if(voucherReqItemListPopup != 0 && menuNo == "7505000") {
+		$('#voucherReqItemListPopup').show();
+		$("#voucherReqItemListPopup .layer_box").attr("tabindex",0).css('border', '1px dotted black').show().focus();
+	}else {
+		document.selectOne.method = 'post';
+		document.selectOne.menuNo.value = menuNo;
+		document.selectOne.topMenuNm.value = topMenuNm;
+		
+		if (regYn) {
+			document.selectOne.chkURL.value = path + chkUrl;
+		    document.selectOne.action = path + chkUrl;
+		} else if (eduYn) {
+			document.selectOne.chkURL.value = chkUrl;
+		    document.selectOne.action = prefixPath + chkUrl;
+		} else if (mainYn) {
+			document.selectOne.chkURL.value = chkUrl;
+			//포탈메인에서 들어오는 평생교육이용권 신청 지역 서울로 기본세팅
+			if(menuNo!="43100000")
+		    document.selectOne.action = prefixPath + chkUrl;
+		    else
+		    document.selectOne.action = "/reg/seoul" + chkUrl;
+		} else {
+			document.selectOne.chkURL.value = chkUrl;
+		    /*document.selectOne.action = prefixPath + chkUrl;*/
+		    document.selectOne.action = chkUrl;
+		}
+		if(!!privNum){
+			document.selectOne.privNum.value=privNum;
+		}
+	    document.selectOne.submit();
+	}
+}
+
+/* 	
+ * 퀵메뉴
+ */
+function fn_quick(gb, role) 
+{
+	//벌굽언내 or 기관등록안내
+	if ("1" == gb) {
+		if ("ED" != role)
+			fn_subPageMove('7201000','/guide/bizVcUser.do','사업안내');
+		else
+			fn_subPageMove('7202000','/guide/bizEdu.do','사업안내');
+	}
+	//사용내역
+	else if ("2" == gb) {
+		if ("MB" == role)
+			// 20240111 바우처사용내역 -> 바우서 신청내역 메뉴로 링크 변경 김철민 선생님 
+			//fn_subPageMove('7401000','/vcMyPage/voucherMyPageList.do','바우처 사용');
+		    fn_subPageMove('7504000', '/vchReq/voucherReqList.do', '바우처신청내역')
+		else if ("AC" == role)
+			fn_subPageMove('8403000','/adminVcCard/cardUseSendMsgList.do','바우처카드');
+		else
+			alert("개인이용자 전용메뉴 입니다.");
+	}
+	//잔액확인
+	else if ("3" == gb) {
+		if ("AC" == role)
+			// 2024009  바우처 카드-카드발급내역  -> 바우처 카드-선정자 카드발급내역  메뉴로 링크 변경 by 최재희 선생님 
+			//fn_subPageMove('8401000','/adminVcCard/cardIssueList.do','바우처카드');
+			fn_subPageMove('8407000','/adminVcCard/vcReqSelCardIssueList.do','선정자 카드발급내역');
+			
+	}
+	//국평원 새창
+	else if ("4" == gb) {
+		window.open("http://www.nile.or.kr");
+	}
+	//공식블로그 새창
+	else if ("5" == gb) {
+		//선정여부 팝업 제거_2020-05-06
+ 		//fnListModal(document.selectOne,'800','450','dvSelectReqCheck',null,'/comm/selectReqCheckPopup.do',null);
+		window.open("https://blog.naver.com/lllcard");
+	}
+	//사전안내 등록 새창
+	else if ("6" == gb) {
+		var option = 'scrollbars=no, toolbar=no, resizable=no, location=no'
+		           + ', width=1000'
+		           + ', height=750'
+		           + ', left=100'
+		           + ', top=100';
+		var pop = window.open("/comm/previewRegPopup.do","previewPop",option);
+	}
+}
+
+/**
+ * 조회된 데이타 없음. 기존 div 이름을 따를 수 없을 경우
+ * 2021.11.11 by jsa
+ * @return
+ */
+function fn_comm_noSearchMessageB(divName){
+	 $(".noSearch").each(function() {
+		 $(this).wrap("<div style='width:180px; margin-left : 320px; float: left; display:inline; text-align:center;' ></div>");
+		 $(this).parents("#"+divName).css({"overflow-x": "hidden"}); 
+	 });
+}
+
+/*2022.02.09 jsa 준수사항 동의 컬럼 추가 - 연도별 관리 위해 테이블, 컬럼, 전체 쿼리 수정 */
+function fnOrgInfoUpdatedYnAgree(){
+	fnModalClose();
+	console.log("fnOrgInfoUpdatedYnAgree");
+	location.href = "javascript:actionLogin();";
+	/* 2024.01.12 서약서 동의 페이지 메뉴 분리로 모달 처리 삭제 처리
+	var reqId = $('#hidId').val();
+	var organInfoUpdateYn = $('#hidOrganInfoUpdateYn').val();
+	
+    if ( organInfoUpdateYn == '' || organInfoUpdateYn == 'N'){
+    	fnListModal('modalAg','850','600',null,'modalAg','/orgReq/orgInfoUpdatedYnAgreePopup.do?reqId='+reqId,'');
+    } else {
+    	//location.href = "javascript:actionLogin();";
+    	fnInfoSecUseYnAgree();
+    }*/	
+}
+
+
+/*2022.09.13 lkw 정보보안서약서(관리자용) 서약여부 컬럼추가 */
+function fnInfoSecUseYnAgree(){
+	//fnModalClose();
+	
+	var reqId = $('#hidId').val();
+	var infoSecuOathUseYn = $('#hidInfoSecuOathUseYn').val();
+
+	$.ajax({
+		type : 'POST',
+        url : "/main/selectOrganAgreeMngAjax.do",
+        data : {"codeId" : 'COM210'},
+        dataType : "json",
+        success : function(reponse){
+				if(reponse.data.actualize == 1){
+				    if ( infoSecuOathUseYn == '' || infoSecuOathUseYn == 'N'){
+				    	fnListModal('modalAg','850','500',null,'modalAg','/orgReq/infoSecUseYnAgreePopup.do?reqId='+reqId,'');
+				    } else {
+				    	//fnPersonInfoTrustUseYnAgree();
+						actionLogin();
+				    }
+				}else{
+					actionLogin();
+				}
+		}
+    });
+}
+
+/*2022.09.13 lkw 개인정보처리위탁계약서 동의여부 컬럼추가 */
+function fnPersonInfoTrustUseYnAgree(){
+	fnModalClose();
+	
+	var reqId = $('#hidId').val();
+	var privTrustCntrtUseYn = $('#hidPrivTrustCntrtUseYn').val();
+	
+	$.ajax({
+		type : 'POST',
+        url : "/main/selectOrganAgreeMngAjax.do",
+        data : {"codeId" : 'COM210'},
+        dataType : "json",
+        success : function(reponse){
+				if(reponse.data.actualize == 1){
+				    if ( privTrustCntrtUseYn == '' || privTrustCntrtUseYn == 'N'){
+				    	fnListModal('modalAg','850','800',null,'modalAg','/orgReq/personInfoTrustUseYnAgreePopup.do?reqId='+reqId,'');
+				    } else {
+				    	location.href = "javascript:actionLogin();";//actionLogin();
+				    }
+				}else{
+			    	location.href = "javascript:actionLogin();";//actionLogin();
+				}
+		}
+    });
+    
+}
+
+/*2022.09.13 lkw 사용기관 현행화(정보 최신화) 참여여부 컬럼추가 */
+function orgActualizeYnAgree(reqId){
+	fnModalClose();
+
+	/*var actualizeStartDt = "20230220";    //정보보안 서약서, 개인정보처리 위탁계약서 기간
+	var actualizeEndDt = "20230317";      //
+	var today = fn_comm_replaceStr(fn_comm_getyyyyMMdd(),"-","");
+	//var reqId = $('#hidId').val();
+	//var organActualizeYn = $('#hidOrganActualizeYn').val();
+	
+	if ((today >= actualizeStartDt && today <= actualizeEndDt)) {	
+	  //  if ( organActualizeYn == '' || organActualizeYn == 'N'){
+	    	fnListModal('modalAg','1100','800',null,'modalAg','/orgReq/actualizeYnAgreePopup.do?reqId='+reqId,'');
+	  //  }
+	}	else{
+		location.href = "javascript:actionLogin();";//actionLogin();
+	}*/
+	//var reqId =reqId; 
+	//if( reqId = "")	
+	//loc	reqId $('#hidId').val();
+	var organActualizeYn = $('#hidOrganActualizeYn').val();
+	$.ajax({
+		type : 'POST',
+        url : "/main/selectOrganAgreeMngAjax.do",
+        data : {"codeId" : 'COM212'},
+        dataType : "json",
+        success : function(reponse){
+				if(reponse.data.actualize == 1){
+				    if ( organActualizeYn == '' || organActualizeYn == 'N'){
+				    	fnListModal('modalAg','665','900',null,'modalAg','/orgReq/actualizeYnAgreePopup.do?reqId='+reqId,'');
+				    } else {
+				    	//fnPersonInfoTrustUseYnAgree();
+						actionLogin();
+				    }
+						
+				}else{
+					actionLogin();
+				}
+		}
+    });
+}
+function orgBossOathAgreeYn(reqId) { 
+	alert("사용기관 대표자의 서약서 동의가 필요합니다.\n서약서 동의를 진행해 주세요.");
+	document.selectOne.method = 'post';
+	document.selectOne.topMenuNm.value = "바우처 사용기관";
+	document.selectOne.menuNo.value = "7601200";
+	document.selectOne.chkURL.value = "/comm/oathAgree.do";
+    document.selectOne.action = "/comm/oathAgree.do";
+    document.selectOne.submit();
+}
+
+/*2023.07.04  사용기관 연수 참여 */
+function fnOrganTrainYn(reqId){
+	fnModalClose();
+   	fnListModal('modalAg','530','775',null,'modalAg','/orgReq/trainingYnPopup.do?reqId='+reqId,'');
+}
+
+/*2023.07.04  사용기관 연수 참여 */
+function fnReasearchSurveyTestYn(){
+	fnModalClose();
+   	fnListModal('modalAg','600','380',null,null,'/comm/reasearchSurveyTestPopup.do',null);
+}
+
+/*2023.09.07 kaj 부정사용 관련 동의 참여  */
+function fnUnfUseRltdAgreeYnAgree(reqId, actualizeYn){
+	var unfUseRltnAgreeYn = $('#hidUnfUseRltnAgreeYn').val();
+    if ( unfUseRltnAgreeYn == '' || unfUseRltnAgreeYn == 'N'){
+    	fnListModal('modalAg','1200','800',null,'modalAg','/orgReq/unfUseRltnAgreeYnAgreePopup.do?reqId='+reqId + '&actualizeYn='+actualizeYn,'');
+    }
+}
+
+
+function raonnxCall(){
+	KeySharpBiz.sign(document.getElementById('idn').value, complete_sign, {addNonce:true});
+	return false;
+}
+
+function complete_sign(result, isAppfree){
+
+	var newGbSig = $("#gbSig").val();
+	if(newGbSig == "vcReq") {
+		var encData = $("#encData").val();
+		var mberNm  = $("#authMberNm").val();
+		authAccessResultLog(mberNm,encData, JSON.stringify(result)); //comm.js
+	}
+	
+	if(result.status==1){
+		document.getElementById("ksbizSig").value = result.data;
+		document.getElementById("ksbizVidRandom").value = result.vidRandom;
+		
+		if($("#crtfctInsttCode").length > 0) {
+			$("#crtfctInsttCode").val("4000");
+	    	$("#eltsgnData").val(result.data);	
+		}
+		
+		var formData = new FormData();
+		formData.append("ksbizSig",result.data);
+		formData.append("ksbizVidRandom",result.vidRandom);
+		formData.append("idn",document.getElementById('idn').value);
+		formData.append("gbSig",document.getElementById('gbSig').value);
+		if(isAppfree) {
+			formData.append("isAppfree", isAppfree);
+		}
+		
+		$.ajax({
+			url : "/comm/signPopupAjax.do",
+			type : "POST",
+			data : formData,
+			cache : false ,
+			contentType : false,
+			processData : false,
+			error : function (jqXHR, status, errorThrown){
+				alert("처리 중 오류가 발생하였습니다.");
+			}, success : function(ResponseText, jqXHR, status){
+				var result = JSON.parse(ResponseText);
+				if(result.data.returnVal == 0){
+					alert("본인인증이 완료되었습니다.");
+					
+					var url = "/mber/mberRegistView.do";
+					if(result.data.gbSig == 'vcReq'){
+						goAgreeNoConnInfo();
+					}else if(result.data.gbSig == 'org'){
+						url = "/edu/orgReq/organReqReg.do";
+						document.confirmForm1.authGbYn.value = "Y";
+						document.confirmForm1.target = "_self";
+						document.confirmForm1.action = url;
+					    document.confirmForm1.submit();
+					}else if(result.data.gbSig == 'cert'){
+						url = "/comm/mberLoginInfoUpdate.do";
+						parent.document.loginForm.target = "_self";
+						parent.document.loginForm.action = url;
+						parent.document.loginForm.submit();
+					}else{
+						document.confirmForm1.target = "_self";
+						document.confirmForm1.action = url;
+					    document.confirmForm1.submit();
+					}
+				}else{
+					alert(result.data.msg);
+					return;
+				}
+			  }
+		});
+	}else if(result.status==0){
+		alert("인증서 선택을 취소하였습니다.");
+	}else if(result.status == -10301){
+		//저장매체 설치를 위해 전자서명창이 닫히는 경우
+	}else if(result.status!=0){
+		alert("전자서명 오류:" + result.message + "[" + result.status + "]");
+	}
+}
+
+function complete_sign2(result){
+
+	var newGbSig = $("#gbSig").val();
+	if(newGbSig == "vcReq") {
+		var encData = $("#encData").val();
+		var mberNm  = $("#authMberNm").val();
+		authAccessResultLog(mberNm,encData, JSON.stringify(result)); //comm.js
+	}
+	
+	if(result.status==1){
+		document.getElementById("ksbizSig").value = result.data;
+		document.getElementById("ksbizVidRandom").value = result.vidRandom;
+		
+		if($("#crtfctInsttCode").length > 0) {
+			$("#crtfctInsttCode").val("4000");
+	    	$("#eltsgnData").val(result.data);	
+		}
+		
+		var formData = new FormData();
+		formData.append("ksbizSig",result.data);
+		formData.append("ksbizVidRandom",result.vidRandom);
+		formData.append("idn",document.getElementById('idn').value);
+		formData.append("gbSig",document.getElementById('gbSig').value);
+		
+		$.ajax({
+			url : "/comm/signPopupAjax.do",
+			type : "POST",
+			data : formData,
+			cache : false ,
+			contentType : false,
+			processData : false,
+			error : function (jqXHR, status, errorThrown){
+				alert("처리 중 오류가 발생하였습니다.");
+			}, success : function(ResponseText, jqXHR, status){
+				var result = JSON.parse(ResponseText);
+				if(result.data.returnVal == 0){
+					alert("본인인증이 완료되었습니다.");
+					
+					var url = "/mber/mberRegistView.do";
+					if(result.data.gbSig == 'vcReq'){
+						goAgreeNoConnInfo();
+					}else if(result.data.gbSig == 'org'){
+						url = "/edu/orgReq/organReqReg.do";
+						document.confirmForm1.authGbYn.value = "Y";
+						document.confirmForm1.target = "_self";
+						document.confirmForm1.action = url;
+					    document.confirmForm1.submit();
+					}else if(result.data.gbSig == 'cert'){
+						url = "/comm/mberLoginInfoUpdate.do";
+						parent.document.loginForm.target = "_self";
+						parent.document.loginForm.action = url;
+						parent.document.loginForm.submit();
+					}else{
+						document.confirmForm1.target = "_self";
+						document.confirmForm1.action = url;
+					    document.confirmForm1.submit();
+					}
+				}else{
+					alert(result.data.msg);
+					return;
+				}
+			  }
+		});
+	}else if(result.status==0){
+		alert("인증서 선택을 취소하였습니다.");
+	}else if(result.status == -10301){
+		//저장매체 설치를 위해 전자서명창이 닫히는 경우
+	}else if(result.status!=0){
+		alert("전자서명 오류:" + result.message + "[" + result.status + "]");
+	}
+}
+
+// 간편인증.
+function oacxCall(){
+	
+	//console.log("oacxCall...!!");
+	
+	// 해당 HTML 태그에 class 추가
+	$('html').addClass('oacxHtml');
+	
+	var userNm = $("#authMberNm").val(); 
+	var ssn1   = "";
+	var ssn2   = "";
+	
+	var newGbSig = $("#gbSig").val();
+	if(newGbSig == "org" || newGbSig == "cert"){
+		ssn1 = $("#auth #authIhidnum1").val();	
+		ssn2 = $("#auth #authIhidnum2").val();	
+	}else{
+		ssn1 = $("#authIhidnum1").val();	
+		ssn2 = $("#authIhidnum2").val();
+	}
+	
+	var YY = "";
+	if(ssn2.substring(0,1) == "1" ||  ssn2.substring(0,1) == "2"){
+		YY = "19";
+	}else{
+		YY = "20";
+	}
+	var birthday = YY + ssn1.substring(0,6);
+	
+    var json = {
+            contentInfo: {
+                signType: "GOV_SIMPLE_AUTH"
+            },
+            userInfo: {
+                name:userNm,       //이름 (ex 홍길동)
+                phone1:"",     	   //휴대폰번호 앞자리 3자리 (ex 010)
+                phone2:"",         //휴대폰번호 뒷자리 7,8자리 (ex 12345678)
+                telcoTycd: "",     //통신사 (ex S,K,L)        
+                ssn1: ssn1,        //주민등록번호 앞자리 (ex 900101) 
+                ssn2: ssn2,        //주민등록번호 뒷자리 (ex 1999999) 
+                birthday:birthday  //생년월일 (ex 19900101)
+            },
+            compareCI: true,  // 본인확인 서비스 사용 여부 -- 원본 false
+            isBirth: false,  	   // 간편인증의 사용자 정보 중 생년월일을 입력하는 화면을 팝업 할 지의 여부. -- 원본 true
+            
+            /* 간편인증/ 본인인증 설졍
+            간편인증 : compareCI: false,  isBirth: true
+            본인인증 : compareCI: true,  isBirth: false      
+         	*/	
+	           //compareCI: true,
+    			//isBirth: false ,
+                //compareCI: false,
+                //isBirth: true,
+                useMdlSsn: false,
+                isMID: true
+        }
+
+	var hostname = window.location.hostname;
+	let url;
+	if(hostname.indexOf("edu") == 0){
+		url = "/esign2/config/configEdu.auth.html";
+	}else {
+		url = "/esign2/config/config.auth.html";
+	}
+
+	OACX.LOAD_MODULE(url,json, function(res){
+		callbackOACX(res);
+	})
+        
+        
+        
+}
+
+function callbackOACX(res) {
+	
+	var newGbSig = $("#gbSig").val();
+	if(newGbSig == "vcReq") {
+		var encData = $("#encData").val();
+		var mberNm  = $("#authMberNm").val();
+		authAccessResultLog(mberNm,encData, res); //comm.js	
+	}
+	
+	//console.log("callbackOACX!!!!");
+	var result = JSON.parse(res);
+	if (res == null) {
+		alert("간편인증 오류!!!!");
+		$("#divModal").dialog('close');
+	} else if (result.resultCode != "200") {
+		alert(result.clientMessage);
+		$("#divModal").dialog('close');
+	} else {
+		alert("본인인증이 완료되었습니다.");
+        var url = "";
+        
+        if(newGbSig == "vcReq"){					//PC 바우처 신청
+			/*url = "/vcReq/reqQualification.do";
+			document.confirmForm1.target = "_self";
+			document.confirmForm1.action = url;
+		    document.confirmForm1.submit();*/
+        	
+        	if($("#crtfctInsttCode").length > 0) {
+        		var provider = result.provider;
+            	var crtfctInsttCode = "";
+            	if(provider == "naver") {
+            		crtfctInsttCode = "2003";
+            	}else if(provider == "kakao") {
+            		crtfctInsttCode = "2005";
+            	}else if(provider == "pass") {
+            		crtfctInsttCode = "2002";
+            	}else if(provider == "kica") {
+            		crtfctInsttCode = "2006";
+            	}else if(provider == "kb") {
+            		crtfctInsttCode = "5005";
+            	}else if(provider == "payco") {
+            		crtfctInsttCode = "2001";
+            	}else if(provider == "shinhan") {
+            		crtfctInsttCode = "5006";
+            	}else if(provider == "toss") {
+            		crtfctInsttCode = "2004";
+            	}else if(provider == "hana") {
+            		crtfctInsttCode = "5004";
+            	}
+    			$("#crtfctInsttCode").val("4000");
+    	    	$("#eltsgnData").val(result.data);	
+    		}
+        	goAgreeNoConnInfo();
+        }else if(newGbSig == 'org'){				//PC 바우처 사용기관 신청
+			url = "/edu/orgReq/organReqReg.do";
+			document.confirmForm1.authGbYn.value = "Y";
+			document.confirmForm1.target = "_self";
+			document.confirmForm1.action = url;
+		    document.confirmForm1.submit();
+		}else if(newGbSig == 'mobileVcReq'){		//MOBILE 바우처 신청
+			goAgreeNoConnInfo();
+		}else if(newGbSig == 'cert'){				//PC 본인인증(팝업) - 마지막 로그인 90일
+			parent.document.loginForm.target = "_self";
+			parent.document.loginForm.action = "/comm/mberLoginInfoUpdate.do";
+			parent.document.loginForm.submit();			
+		}else if(newGbSig == 'mobileCert'){			//Mobile 본인인증(팝업)  - 마지막 로그인 90일
+			document.confirmForm1.target = "_self";
+			document.confirmForm1.action = "/comm/mobileMberLoginInfoUpdate.do";
+		    document.confirmForm1.submit();		
+		}else if(newGbSig == 'mber') {
+			goAgreeNoConnInfo();
+		}
+	}
+};
+
+function fnLoginAuthTypeClick(type) {
+	if(type == "SMS") {
+		$('#loginAuthTypeTab1').show();
+		$('#loginAuthTypeTab2').hide();
+		$('#authTypeSms').attr("checked",true);
+		$('#authTypeEmail').attr("checked",false);
+		
+		$('#loginAuthNum1').show();
+		$('#loginAuthNum2').hide();
+	}
+	if(type == "EMAIL") { 
+		$('#loginAuthTypeTab1').hide();
+		$('#loginAuthTypeTab2').show();
+		$('#authTypeSms').attr("checked",false);
+		$('#authTypeEmail').attr("checked",true);
+		
+		$('#loginAuthNum1').hide();
+		$('#loginAuthNum2').show();
+	}
+	
+}
+
+/*기관인 경우 이메일 인증번호 전송 */
+function fnSendCertEmail(){
+	var useYn = false; // 연속 전송 방지
+	//useSendCert가 없거나 Y일경우 인증번호 발송
+	if(!$("#useSendCert").length){
+		useYn = true;
+	} else if($("#useSendCert").val() == 'Y'){
+		useYn = true;
+		$("#useSendCert").val("N")	
+		setTimeout(function(){
+			$("#useSendCert").val("Y")
+		}, 120000);
+	}
+	if(useYn){
+		//console.log('인증번호 전송');
+		//fnSelectKey(callback_fnSendCertEmail);
+		callback_fnSendCertEmail();
+	}else {
+		//console.log('연속 전송 방지');
+		alert('인증메일 전송처리중입니다.\n잠시후에 다시 요청하여 주시기 바랍니다. \n(최대 1~2분 소요예상)');
+	}
+}
+
+async function callback_fnSendCertEmail () {
+	
+	var emailSelectVal = $("#mberEmail option:selected").val();
+	$('#hidEmail').val(emailSelectVal);
+	
+	$("#frmEmailCert [name='hidEmailId']").val($("#loginForm [name='id']").val())
+	trionsoft.ajaxCall("/main/sendCertEmailAjax.do",
+			$("#frmEmailCert"),
+			null,
+			"json",
+			false,
+			null,
+			null,
+		callback_sendCertEmail);
+	
+	//검증추가 2022.10.14 lkw
+	var formData = new FormData();
+	var password = $("#password").val();
+	var encData = (await getEncData(password)).data;
+	formData.append("enpassword",encData);
+	formData.append("id",$("#id").val());
+	formData.append("mberEmailAdres",$("#hidEmail").val());
+	
+    /*$.ajax({
+		url : "/main/selectCheckIdAjax.do",
+		type : "POST",
+        data : formData,
+        async : false,
+		cache : false,
+		contentType : false,
+		processData : false,
+		error : function (jqXHR, status, errorThrown){
+			alert("처리 중 오류가 발생하였습니다.");
+		}, 
+		success : function(ResponseText, jqXHR, status, commandMap){
+			var result = JSON.parse(ResponseText);
+			if(result.data.msg != ""){
+				alert(result.data.msg);
+			}else{
+				
+				$("#frmEmailCert [name='hidEmailId']").val($("#loginForm [name='id']").val())
+				trionsoft.ajaxCall("/main/sendCertEmailAjax.do",
+						$("#frmEmailCert"),
+						null,
+						"json",
+						false,
+						null,
+						null,
+					callback_sendCertEmail);				
+			}
+		}
+	});*/
+}
+var callback_sendCertEmail  = function(response, statusText) {
+	
+	$("#certEmailComment").attr("style","visibility:visible");
+	$("#certEmailSeq").val(response.data);
+	
+	$("#certEmailSummary").prop("placeholder", "전송된 인증번호를 입력해주세요.");
+}
+
+/*인증번호확인 */
+function fnCompareCertEmail(){
+	if("" == $("#certEmailSeq").val()){
+		alert("인증번호를 전송을 해주세요.")
+		return;
+	}
+	
+	if("" == $("#certEmailSummary").val()){
+		alert("인증번호를 입력해 주세요.")
+		return;
+	}
+	
+	if($("#certEmailSummary").val().length != 6){
+		alert("인증번호는 6자리 입니다.")
+		return;
+	}
+	trionsoft.ajaxCall("/comm/checkEmailAjax.do",
+			$("#frmEmailCert"),
+			null,
+			"json",
+			false,
+			null,
+			null,
+		callback_compareCertEmail);
+}
+var callback_compareCertEmail  = function(response, statusText) {
+	if("success" == response.data.returnMsg){
+		$("#EmailCert").dialog('close');
+		actionLogin();
+	}else{
+		alert(response.data.msg);
+	}
+}
+
+function fnMoveVoucherReqPage() {
+	document.selectOne.method = 'post';
+	document.selectOne.topMenuNm.value = "평생교육바우처";
+	document.selectOne.menuNo.value = "7505000";
+	document.selectOne.chkURL.value = "/vcReq/reqTerms.do";
+    document.selectOne.action = "/vcReq/reqTerms.do";
+    document.selectOne.submit();
+}
+
+function fnMoveVoucherReqPageMobile() {
+	document.selectOne.method = 'post';
+	document.selectOne.menuNo.value = "5401000";
+    document.selectOne.action = "/vcReq/mobileReqTerms.do";
+    document.selectOne.submit();
+}
+
+function voucherReqItemListPopupClose() {
+	$("#voucherReqItemListPopup").hide();
+	$("#gnb").addClass("active5");
+	$("#main2").parent().find(".sub_box a:first").focus();
+}
+function fnInfoSecuOathAgree(reqId, unfUseRltdAgreeYn, actualizeYn){
+	fnListModal('modalAg','850','580',null,'modalAg','/orgReq/infoSecuOathAgreePopup.do?reqId='+reqId+"&unfUseRltdAgreeYn="+unfUseRltdAgreeYn+"&actualizeYn="+actualizeYn,'');
+}

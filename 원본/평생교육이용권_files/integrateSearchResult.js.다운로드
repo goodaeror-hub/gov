@@ -1,0 +1,139 @@
+function fnChangeVal(scn) {
+	if( scn == "edu" ){
+		this.document.searchform2.searchType.value = "EDU";
+	} else if( scn == "biz" ){
+		this.document.searchform2.searchType.value = "BIZ";
+	} else if( scn == "noti" ){
+		this.document.searchform2.searchType.value = "NOTI";
+	} else if( scn == "faq" ){
+		this.document.searchform2.searchType.value = "FAQ";
+	} else if( scn == "center" ){
+		this.document.searchform2.searchType.value = "CENTER";
+	} else if( scn == "organ" ){
+		this.document.searchform2.searchType.value = "ORGAN";
+	} else if( scn == "data" ){
+		this.document.searchform2.searchType.value = "DATA";
+	} else if ( scn == "all" ){
+		this.document.searchform2.searchType.value = "ALL";
+	}
+	this.document.searchform2.pageIndex.value = "1";
+}
+
+function submitForm(actionUrl, scn){
+	if( scn == "edu" ){
+		this.document.searchform2.searchType.value = "EDU";
+	} else if( scn == "biz" ){
+		this.document.searchform2.searchType.value = "BIZ";
+	} else if( scn == "noti" ){
+		this.document.searchform2.searchType.value = "NOTI";
+	} else if( scn == "faq" ){
+		this.document.searchform2.searchType.value = "FAQ";
+	} else if( scn == "center" ){
+		this.document.searchform2.searchType.value = "CENTER";
+	} else if( scn == "organ" ){
+		this.document.searchform2.searchType.value = "ORGAN";
+	} else if( scn == "data" ){
+		this.document.searchform2.searchType.value = "DATA";
+	}
+	this.document.searchform2.pageIndex.value = "1";
+	
+	const form = document.getElementById("searchform2");
+	form.action = actionUrl;
+	form.submit();
+}
+
+function goDetailList(para1, para2, scn){
+	var url = "";
+	
+	if( scn == "edu" ){
+		document.searchform.eduCd.value = para1;
+		document.searchform.organCd.value = para2;
+		url = "/main/integrate/searchEducationView.do";
+	} else if( scn == "organ" ){
+		document.searchform.organCd.value = para2;
+		url = "/main/guide/useVcOrganView.do";
+	} else if( scn == "noti" ){
+		document.searchform.nttId.value = para1;
+		document.searchform.bbsId.value = para2;
+		url = "/main/cop/bbs/selectBoardArticle.do";
+	} else if( scn == "data" ){
+		document.searchform.nttId.value = para1;
+		document.searchform.bbsId.value = para2;
+		url = "/main/cop/bbs/selectBoardArticle.do";
+	} else if( scn == "center" ){
+		url = "";
+		return;
+	} else if( scn == "faq" ){
+		document.searchform.nttId.value = para1;
+		document.searchform.bbsId.value = para2;
+		url = "/main/faq/FaqListInqire.do";
+	} else if( scn == "biz" ){
+		document.searchform.bizSeq.value = para1;
+		document.searchform.nttId.value = "0";
+		url = "/main/vcReq/vcListInqire.do";
+	}
+	document.searchform.action  = url;
+	document.searchform.submit();
+	
+	/*trionsoft.ajaxCall(url,
+			$('#searchform'),
+			$('#divMain'),
+			"html",
+			true,
+			null,
+			null,
+			null);*/
+}
+
+function goList(scn, pageNum){
+	var url = "";
+	var searchVal = "";
+	var pageSize = 5;
+	
+	if( scn == "edu" ){
+		url = "/main/integrate/integrateSearchEduResultAjax.do?d-49520-p=";
+		searchVal = "EDU";
+		//pageSize = ${eduTotal };
+	} else if( scn == "biz" ){
+		url = "/main/integrate/integrateSearchBizResultAjax.do?d-49520-p=";
+		searchVal = "BIZ";
+		//pageSize = ${bizTotal };
+	} else if( scn == "noti" ){
+		url = "/main/integrate/integrateSearchNotiResultAjax.do?d-49520-p=";
+		searchVal = "NOTI";
+		//pageSize = ${noteTotal };
+	} else if( scn == "faq" ){
+		url = "/main/integrate/integrateSearchFaqResultAjax.do?d-49520-p=";
+		searchVal = "FAQ";
+		//pageSize = ${faqTotal };
+	} else if( scn == "center" ){
+		url = "/main/integrate/integrateSearchCenterResultAjax.do?d-49520-p=";
+		searchVal = "CENTER";
+		//pageSize = ${cenTotal };
+	} else if( scn == "org" ){
+		url = "/main/integrate/integrateSearchOrgResultAjax.do?d-49520-p=";
+		searchVal = "ORGAN";
+		//pageSize = ${bizTotal };
+	} else if( scn == "data" ){
+		url = "/main/integrate/integrateSearchDataResultAjax.do?d-49520-p=";
+		searchVal = "DATA";
+		//pageSize = ${bizTotal };
+	}
+	
+	//url = "/integrate/integrateSearchResultDetail.do";
+	document.searchform.pageSize.value = pageSize;
+	document.searchform.searchType.value = searchVal;
+	document.searchform.pageIndex.value = pageNum;
+	
+	//document.searchform.action = url;
+    //document.searchform.submit();
+    
+	trionsoft.ajaxCall(url + pageNum,
+			$('#searchform'),
+			$('#divMain'),
+			"html",
+			true,
+			null,
+			null,
+			null);
+}

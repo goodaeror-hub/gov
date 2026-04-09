@@ -1,0 +1,358 @@
+/******************************************************
+ * 숫자만 입력 가능
+ * 
+ ******************************************************/
+function numberic(){
+	var num = $(this).val();
+
+	if(num.length != 0){
+		if (isNaN(num) || num == "" || num.indexOf(".") != -1) {
+		alert("숫자만 입력 가능합니다.");
+		$(this).val("");
+		return;
+		}
+	}
+};
+
+
+function numbericComma(){
+	//기존 input id+Display로 보여질 input 생성 후 사용.
+	
+	/* input에 들어갈 maxlength 계산법
+	 * input maxlength은 콤마가 포함된 값이며 마지막값이 자동입력되는 콤마를 제외한다.
+	 * ex) 숫자값 1~4-> maxlength 동일 (4입력시 콤마 자동입력으로 maxlength 무시됨.
+	 *     -[숫자값,maxlength]->[5,6],[6,7],[7,8],[8,10],[9,11]...[11,14]   
+	 */
+	
+	//숫자로 입력가능한 maxlength 계산 - keyup없이 숫자를누르고 있을 경우 콤마없이 계산되므로 추가처리
+	var maxlength = $(this).attr('maxlength');
+	var addLength = (maxlength > 5) ? 0 : Math.floor(maxlength/4);
+	var num = String($(this).val());
+	var checkNum = num.replaceAll(',','');
+	checkNum = checkNum.substr(0,maxlength-addLength);// maxlength속성이 콤마포함인데 keyup없이 누르고 있으면 값이 넘어감 처리
+	
+	if(checkNum.length != 0){
+		if (isNaN(checkNum) || checkNum == "" || checkNum.indexOf(".") != -1) {
+		alert("숫자만 입력 가능합니다.");
+		$(this).val("");
+		return;
+		}
+	}
+	var displayId = $(this).attr('id');
+	var hiddenObj = $('#'+displayId.replace('Display',''));
+	if(displayId.indexOf('Display') > 0 && hiddenObj.length){
+		var replaceAmt = checkNum.replace(/(\d)(?=(?:\d{3})+(?!\d))/g, '$1,');
+		$(this).val(replaceAmt); // Dispaly에 콤마값 셋팅.
+		hiddenObj.val(checkNum); // submit할 hidden값에 셋팅.
+	}
+};
+
+/******************************************************
+ * 숫자만 입력 가능(id)
+ * 
+ ******************************************************/
+function fn_numberic(id){
+	var num = id.value;
+
+	if(num.length != 0){
+		if (isNaN(num) || num == "" || num.indexOf(".") != -1) {
+			id.value = num.replace(/[^0-9]/g,"");
+			return;
+		}
+		if(num.length == 6){
+			$(id).next().focus();
+		}
+	}
+};
+/******************************************************
+ * 숫자만 입력 가능
+ * 2019-03-05
+ * psy 추가 
+ ******************************************************/
+function numbericFirstCheck(){
+	var num = $(this).val();
+
+	if(num.length != 0){
+		if (isNaN(num) || num == "" || num.indexOf(".") != -1) {
+			alert("숫자만 입력 가능합니다.");
+			$(this).val("");
+			return;
+		}else{
+			if(num.substr(0,1) != 1){
+				//alert("첫번째 숫자는 1만 입력 할 수 있습니다.");
+				alert("첫번째 숫자가 1로 시작하는 9자리 농협채움가맹번호를 입력해주세요.");
+				$(this).val("");
+				return;
+			}
+		}
+	}
+};
+/******************************************************
+ * 한글여부 체크
+ * 
+ ******************************************************/
+function isHangul(s){
+	var len;
+	len = s.length;
+		for (var i = 0; i < len; i++)  {
+			if (s.charCodeAt(i) != 32 && (s.charCodeAt(i) < 44032 || s.charCodeAt(i) > 55203))
+				return false;
+		}
+	return true;
+}
+
+/******************************************************
+ * 영문여부 체크
+ ******************************************************/
+function isValid_EngName( str ){
+	/* check format */
+	var isENAME = /^[a-zA-Z]/;
+	if( !isENAME.test( str ) ) {
+		return false; 
+	}
+	return true;
+}
+/******************************************************
+ * 코드로 변환
+ ******************************************************/
+function chg_info(str){
+
+	var resultV = '';
+	var temp='';
+
+	for (i=0;i<str.length ;i++ )
+	{
+		temp = str.charCodeAt(i);
+		resultV += '\r'+ temp + '\n';
+	}
+	return resultV;
+}
+/******************************************************
+* 한글 영문자동변환
+ ******************************************************/
+function fn_engMapping( argThisObj, argTargetObj ) {
+if(!argThisObj.val()) return ;
+	
+	if(!isHangul(argThisObj.val()) ) {
+		alert("성명(국문)은 한글로 입력하세요.");
+		return ;
+	}  
+	
+	var name = argThisObj.val();
+	var engNm = "";
+	
+	for (var i=0; i < name.length ; i++ ){
+		if ( i < 25){
+			if ( toEng.generation(name.substring(i,i+1)) != "undefined" ){
+				if ( i == name.length-1){
+					engNm = engNm + toEng.generation(name.substring(i,i+1));
+				}else{
+					engNm = engNm + toEng.generation(name.substring(i,i+1)) + " ";
+				}
+				
+			}
+		}
+	}
+	
+	if ( engNm.length > 25){
+		engNm = engNm.substring(0,25);
+	}
+	
+	argTargetObj.val(engNm);
+}
+
+/******************************************************
+ * 이메일 체크
+******************************************************/
+
+function chkVaildEmail(argEmail){
+	var regex=/^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/;   
+	
+	if(regex.test(argEmail) === false) {  
+	    alert("잘못된 이메일 형식입니다.");  
+	    return false;  
+	}
+	return true;
+}
+
+/******************************************************
+ * PASSWORD 체크
+ ******************************************************/
+function checkPasswd(pwId, pwAftId) {
+	var pw = pwId.val();
+	var returnFlag = true;
+	var alertTxt = "";
+	var alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+	var number = "1234567890";
+	var sChar = "-_=+\|()*&^%$#@!~`?></;,.:'";
+	var sCharCheck = false;
+	var alphaCheck = false;
+	var numberCheck = false;
+	var checkCount = 0;
+	
+	if(9 <= pw.length && pw.length <= 16) {
+		for(var i=0; i<pw.length; i++){
+			if(sChar.indexOf(pw.charAt(i)) != -1){
+				sCharCheck = true;
+			}
+			if(alpha.indexOf(pw.charAt(i)) != -1){
+				alphaCheck = true;
+			}
+			if(number.indexOf(pw.charAt(i)) != -1){
+				numberCheck = true;
+			}
+		}//for
+
+		if (sCharCheck == true)
+			checkCount++;
+
+		if (alphaCheck == true)
+			checkCount++;				  
+
+		if (numberCheck == true)
+			checkCount++; 
+
+		var cnt2=1,cnt3=1;
+		for(i=0;i < pw.length;i++) {
+			var temp_pass1 = pw.charAt(i);
+			var next_pass = (parseInt(temp_pass1.charCodeAt(0)))+1;
+			var temp_p = pw.charAt(i+1);
+			var temp_pass2 = (parseInt(temp_p.charCodeAt(0)));
+			
+			if (temp_pass2 == next_pass)
+				cnt2 = cnt2 + 1;
+			else
+				cnt2 = 1;
+			if (temp_pass1 == temp_p)
+				cnt3 = cnt3 + 1;
+			else
+				cnt3 = 1;
+			if (cnt2 > 3) break;
+			if (cnt3 > 3) break;
+		}//for
+
+		if (returnFlag && (cnt2 > 3)) {
+			alertTxt = "비밀번호에 연속된 문자나 순차적인 숫자를 4개이상 사용해서는 안됩니다.";
+			returnFlag = false; 
+		}
+	
+		if (returnFlag && (cnt3 > 3)) {
+			returnFlag = false;
+			alertTxt = "비밀번호에 반복된 문자/숫자를 4개이상 사용해서는 안됩니다.";
+		}
+	
+		if(returnFlag && (checkCount < 3)) {
+			returnFlag = false;
+			alertTxt = "비밀번호는 9~16자 영문, 숫자, 특수문자를 조합해 주세요.";
+		}
+	
+		if (returnFlag && (pwId.val().trim() != pwAftId.val().trim())) {
+			returnFlag = false;
+			alertTxt = "비밀번호와 비밀번호 확인 입력 내용이 일치하지 않습니다.";
+		}
+
+		if (returnFlag)
+			return true;
+		
+	} else {
+		returnFlag = false;
+		alertTxt = "비밀번호는 9~16자 영문, 숫자, 특수문자를 조합해 주세요.";
+	}
+
+	if (!returnFlag) {
+		alert(alertTxt);
+		pwId.val("");
+		pwAftId.val("");
+		pwId.focus();
+		return false;
+	}
+}
+
+/******************************************************
+ * 총교육일자/시간/차수 구분자에 따라 숫자 입력 제한(소수점 한자리)
+ ******************************************************/
+function numbericDayScale(obj, gb){
+	var num = obj.val();
+	if(num.length != 0){
+		if (isNaN(num) || num == "" ) {
+			alert("숫자만 입력 가능합니다.");
+			obj.val("");
+			return false;
+		} else {
+			// 차수인 경우, 숫자(정수)만 입력
+			if(gb == "C") {
+				if (num.indexOf(".") != -1) {
+					alert("숫자만 입력 가능합니다.");
+					obj.val("");
+					return false;
+				} else if (num.length > 3) {	// 정수 세자리 까지 등록 가능
+					obj.val(num.substr(0,3));
+				}
+			} else {
+				// 일자/시간인 경우, 소수점 한자리 체크 진행
+				var msg = "";
+				if(gb == "D") 
+					msg = "일자 등록 형식이 잘못되었습니다.\n소수점 한자리가 포함된 일자로 표기 가능합니다.";
+				else if(gb == "T") 
+					msg = "시간 등록 형식이 잘못되었습니다.\n소수점 한자리가 포함된 시간으로 표기 가능합니다.";
+				
+				var patternNum = /^([1-9]{1}\d{0,2}|0{1})(\.{1}\d{0,1})?$/g;
+				if(patternNum.test(num) == false) {
+					alert(msg);
+					obj.val("");
+					return false;
+				}
+			}
+		}
+	}
+
+	return true;
+}
+
+/******************************************************
+ * 시간 입력 제한
+ ******************************************************/
+function numbericTimeScale(){
+	var num = $(this).val();
+
+	if(num.length != 0){
+		if (isNaN(num) || num == "" ) {
+			alert("숫자만 입력 가능합니다.");
+			$(this).val("");
+			return false;
+		} else {
+			//24시간 이상의 시간 입력 제한
+			if(num.substr(0,2) == 24){
+				$(this).val(24);
+				return false;
+			}
+
+			//시간 입력 형식 체크(소수점 한자리)
+			var patternNum = /^([0-9]{1}|[1][0-9]|[2][0-4])(\.{1}\d{0,1})?$/g;
+			if(patternNum.test(num) == false) {
+				alert("시간 등록 형식이 잘못되었습니다.\n소수점 한자리가 포함된 시간으로 표기 가능합니다.");
+				$(this).val("");
+				return false;
+			}
+		}
+	}
+
+	return true;
+}
+
+/******************************************************
+ * 특수문자치환 및 숫자만 입력 가능
+ ******************************************************/
+function charCheck(){
+	var val = $(this).val();
+	
+	if(val.length != 0){
+		val = val.replaceAll(/[\{\}\[\]\?.,;:|\)*~`!^\-_+<>!\#$%&\\\=\(\'\"]/gi,'');
+		if (isNaN(val) || val == "" || val.indexOf(".") != -1) {
+			alert("숫자만 입력 가능합니다.");
+			$(this).val("");
+			return;
+		}
+	}
+	$(this).val(val);
+}

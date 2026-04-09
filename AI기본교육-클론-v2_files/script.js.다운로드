@@ -1,0 +1,630 @@
+	/** 
+	 * 2525.01.09
+	 * 
+	 * 변경 사항 : 
+	 * 1. 변수 내부 함수 선언으로 변경 
+	 * 2. 초기화 기능 init()으로 함수명 통일
+	 * 3. 스크롤 바 생성 시 오른쪽 패딩 값 조절 기능 추가
+	 * 4. 푸터 하단 고정 (body min-heihgt 값 함수 추가)
+	 */
+
+	// 비활성화 링크
+	const disabledLink = {
+	init : () => {
+		const links = document.querySelectorAll('.link-item a')
+		links.forEach(link =>{
+		const href = link.getAttribute('href')
+		if (!href || href === '#') {
+			link.classList.add('disabled-link')
+		}
+		})
+	}
+	}
+
+	// container 최소 높이값 설정 (푸터 하단 고정)
+	/*const container = {
+	heightInit : () => {
+		const headerH = $('header').outerHeight()
+		const footerH = $('footer').outerHeight()
+		const locationHeight = $('.top-location').outerHeight()
+
+		var totalHeight;
+
+		if($('.top-location').length > 0){
+		totalHeight = headerH + footerH + locationHeight;
+		} else {
+		totalHeight = headerH + footerH;
+		}
+		$('.container').css('min-height', 'calc(100vh - ' + totalHeight + 'px)' )
+	},
+
+	moheightInit : () => {
+		$('.container').css('min-height', '' )
+	}
+	}*/
+
+	// 윈도우 사이즈 체크
+	const windowSize = {
+	winSize: null,
+	breakpoints : 1080,
+
+	setWinSize(){
+		this.winSize = window.innerWidth >= this.breakpoints ? "pc" : "mob";
+	},
+
+	getWinSize(){
+		return this.winSize;
+	}
+	}
+
+	// LGP_001 contents
+	const infoConts = {
+	init : () => {
+		const infoBtns = document.querySelectorAll('.button-conts button')
+		const closeBtns = document.querySelectorAll('.button-layer-close')
+
+		infoBtns.forEach(infoBtn => {
+		infoBtn.addEventListener('click', (event) => {
+			let popupVal = event.target.getAttribute('data-popup');
+			const popups = document.querySelectorAll('.button-layer')
+
+			popups.forEach(popup => {
+				let popVal = popup.getAttribute('data-pop');
+
+				if(popupVal == popVal){popup.style.display= "block" }
+			})
+
+			if(window.matchMedia("(max-width: 1280px)").matches){
+				var layerBg = document.querySelector('.layer-bg')
+				if(layerBg){layerBg.remove();}
+
+				const newBg = document.createElement('div')
+				newBg.classList.add('layer-bg')
+				document.querySelector('html').style.overflow = 'hidden';
+				document.querySelector('body').appendChild(newBg)
+			}
+		})
+		})
+
+		closeBtns.forEach(closeBtn => {
+		closeBtn.addEventListener('click', ()=>{
+			document.querySelector('html').style.overflow = '';
+			var layerBg = document.querySelector('.layer-bg');
+			layerBg.remove();
+		})
+		})
+	}
+	}
+
+	// 달력
+	const datePicker = {
+	init : () => {
+		const dateInputs = document.querySelectorAll('input[type="date"]')
+		if(dateInputs.length > 0){
+		dateInputs.forEach(dateInput => {
+			dateInput.setAttribute('required', '')
+		})
+		}
+	}
+	}
+
+	// 레이어 팝업
+	const layerPop = {
+	init : () => {
+		const layerCloses = document.querySelectorAll('.layer-pop button:not(.hide-layer-close)')
+
+		// onclick hide가 존재 시 클래스 삽입
+		layerCloses.forEach(layerClose => {
+		const onClickValue = layerClose.getAttribute('onclick');
+		if(onClickValue && onClickValue.includes('hide()') && onClickValue.includes('data-pop')){
+			layerClose.classList.add('layer-hide-trigger') 
+		}
+		})
+	}
+	}
+
+	// 레이어 스크롤 체크 
+	$.fn.hasScrollBar = function(){
+	return (this.prop("scrollHeight") == 0 && this.prop("clientHeight") == 0) 
+	|| (this.prop("scrollHeight") > this.prop("clientHeight"));
+	}
+
+	// 레이어 스크롤바 제외 패딩 셋팅
+	function layerPaddingSet(onClickPop){
+	let targetEl = $(`[data-pop="${onClickPop}"]`);
+	let $targetElScroll = targetEl.find('.layer-scroll')
+	let targetElScroll = $targetElScroll.get(0)
+
+	if($targetElScroll.hasScrollBar()){
+		targetElScroll.style.paddingRight = '';  // inline padding값 초기화
+		let newPaddingRight = undefined;
+		let itemPaddingRight = parseInt(window.getComputedStyle(targetElScroll).paddingRight);
+	
+		let scrollWidth = targetElScroll.offsetWidth - targetElScroll.clientWidth;
+		newPaddingRight = itemPaddingRight - scrollWidth;
+		$targetElScroll.css('padding-right', newPaddingRight + 'px')
+	}
+	}
+
+	// 레이어 스크롤바 리사이즈 이벤트
+	function layerPaddingReset(){
+	$('.layer-scroll:visible').each(function(index,item){
+		let $item = $(item)
+
+		$item[index].style.paddingRight = ''; // inline padding값 초기화
+
+		let itemPaddingRight = parseInt(window.getComputedStyle(item).paddingRight)
+		let scrollWidth = item.offsetWidth - item.clientWidth;
+		let newPaddingRight = itemPaddingRight - scrollWidth;
+	
+		$item.css('padding-right', newPaddingRight + 'px')
+	})
+	}
+
+	const select = {
+		init : () => {
+			const selects = document.querySelectorAll('select')
+			selects.forEach(select => {
+				select.classList.add('custom-select')
+			})
+		}
+	}
+
+	// 셀렉트 옵션
+	const selectOption = {
+	init : () => {
+		const options = document.querySelectorAll('select option')
+		options.forEach(option => {
+		if(option.value === "전체" || option.innerText === "전체"){
+			option.classList.add('all-option')
+		}
+		})
+	}
+	}
+
+	// 읽기전용 인풋
+	const readonly = {
+	init : () => {
+		const readonlys = document.querySelectorAll('input[readonly]:not([type="radio"]):not([type="checkbox"])')
+		if(readonlys.length > 0) {    
+		readonlys.forEach(readonly => {
+			readonly.classList.add('readonly-txt')
+		})
+		}
+	},
+
+	widthInit : () => {
+		const resetInputs = document.querySelectorAll('.input-reset input')
+		resetInputs.forEach(resetInput => {
+		const inputValue = resetInput.getAttribute('value');
+		const fakeDom = document.createElement('span');
+
+		fakeDom.style.font = getComputedStyle(resetInput).font;
+		fakeDom.textContent = inputValue;
+
+		document.body.appendChild(fakeDom); 
+		const fakeDomWidth = fakeDom.offsetWidth; // value 값 만큼 너비 측정
+
+		resetInput.style.width = `${fakeDomWidth + 4}px`; // 페이지 로드 시 다 안보이는 현상으로 인해 4px 여백 값 추가 할당
+		document.body.removeChild(fakeDom)
+		})
+	}
+	}
+
+	// 기간 설정 크기 변화 옵저버
+	function periodColumnSet(){
+	let previousHeight;
+	const periodTexts = document.querySelectorAll('li.apply-period > span');
+	periodTexts.forEach(periodText => {
+		previousHeight = periodText.offsetHeight;
+	})
+	const observer = new ResizeObserver((entries) => {
+		entries.forEach((entry) => {
+		if(previousHeight != entry.target.offsetHeight){
+			entry.target.classList.add('flex-col')
+		} else {
+			entry.target.classList.remove('flex-col')
+		}
+		});
+	});
+	periodTexts.forEach(periodText => {
+		observer.observe(periodText);
+	})
+	}
+
+	document.addEventListener("DOMContentLoaded", function(){
+		// 윈도우 초기값 설정
+		windowSize.setWinSize();
+		let isPC = windowSize.getWinSize() === "pc";
+
+		// 20250205 :: 스크립트 추가
+/*		if (isPC) {
+		container.heightInit();
+		} else {
+		container.moheightInit();
+		}*/
+
+		disabledLink.init();
+		datePicker.init();
+		layerPop.init();
+		selectOption.init();
+		readonly.init();
+		readonly.widthInit();
+		infoConts.init();     
+		select.init();
+
+		periodColumnSet();
+	
+		// 윈도우 리사이즈 이벤트
+		$(window).on('resize', function(){
+		windowSize.setWinSize();
+		const newIsPC = windowSize.getWinSize() === "pc";
+
+		if(isPC !== newIsPC){
+			//container.heightInit();
+			layerPaddingReset()
+			isPC = newIsPC; // pc mo 상태값 업데이트
+		} 
+		if(!newIsPC){
+			gnbTrigger.removeClass('on') // pc gnb 비활성화
+		}
+		// 20250205 :: 스크립트 추가
+		if(window.matchMedia("(max-width: 800px)").matches){
+			//container.moheightInit();
+		}
+
+		if(window.matchMedia("(min-width: 1280px)").matches){
+		$('.layer-bg').hide();
+		}
+		})
+
+		// 레이어버튼 클릭 이벤트
+		$('.layer-btn').on('click', function(){
+		let onClickValue = $(this).attr('onclick'); 
+		let onClickPop = onClickValue.match(/\[data-pop=([^\]]+)\]/)?.[1];
+		layerPaddingSet(onClickPop)
+		}) 
+		
+		// GNB 변수 선언
+		const gnbTrigger = $('header .menu-area .open-btn')
+		const gnbCloseTrigger = $('header .menu-area .close-btn')
+		const gnbSubBox = $('header .menu-box')
+		const gnbMobileCloseTrigger = $('header .sm-menu-header .sm-close')
+	
+		gnbTrigger.on('click',function(){
+		let pc = windowSize.getWinSize() === "pc"; // 디바이스 확인
+		if (pc){
+			$(this).toggleClass('on');
+			$('.log-info').hide();
+		} else {
+			$(this).toggleClass('sm-on')
+			$('html').css('overflow', 'hidden')
+		}    
+		})
+	
+		// GNB 닫기
+		gnbCloseTrigger.on('click', function(){
+		gnbTrigger.removeClass('on');
+		$('.log-info').show();
+		})
+	
+		// 모바일 close 
+		gnbMobileCloseTrigger.on('click', function () {
+		gnbTrigger.removeClass('sm-on');
+		$('html').css('overflow', '')
+		});
+	
+		// 메뉴 박스 이벤트 버블링 방지 
+		gnbSubBox.click(function(e){
+		e.stopPropagation();
+		})
+	
+		// GNB 이외 영역 클릭 닫기
+		$(document).click(function(e){
+		if(gnbTrigger.hasClass('on')){
+			// 클릭되어도 닫히면 안되는 요소들
+			const notTarget = [gnbSubBox, gnbCloseTrigger, gnbTrigger, $('header')]  
+			// 클릭된 요소가 배열 요소에 포함되지 않는 지 확인
+			const isTargetOutside = notTarget.some(notTarget => notTarget.is(e.target)) == false;
+	
+			// 클릭된 요소가 배열 요소에 포함되지 않을 경우 실행
+			if(isTargetOutside){
+			gnbTrigger.removeClass('on')
+			$('.log-info').hide();
+			}
+		}
+		})
+	
+		// 커스텀 셀렉트 open , close
+		$('.custom-select-open').on('click',function(){
+		$(this).parent().toggleClass('is-open')
+		$(this).toggleClass('is-open')
+		})
+	
+		// 탭 변환 
+		$('.tab-list li a').click(function () {
+		$('.tab-cont').hide().filter(this.hash).show();
+		$('.tab-list li a').removeClass('show');
+		$(this).addClass('show');
+		return false;
+		})
+	
+		// table click event 
+		var ableClickTr = $('.com-view-table table.hasClick tbody tr');
+		ableClickTr.click(function(){
+		ableClickTr.removeClass('is-clicked')
+		$(this).addClass('is-clicked')
+		})
+	
+		// ILP_003 기관 운영강좌 유형 텍스트 필드 show hide
+		$('.chk-write .chk-box input[type="text"]').addClass('hidden-i');
+		$('.chk-write .chk-box input[type="checkbox"]').click(function(){
+		var chkInput = $(this).parent().find('input[type="text"]');
+		chkInput.attr('placeholder', '강좌 종류 입력');
+
+		chkInput.toggleClass('hidden-i')
+		if(!chkInput.hasClass('hidden-i')){
+			chkInput.focus();
+		}
+		})
+	
+		// 레이어 닫기 버튼 스크롤 생성
+		$('.layer-btn').on('click',function(){
+		$('html').css('overflow-y', 'hidden')
+		})
+	
+		// 로컬 스토리지 새창 팝업 스크롤 제어 (로컬스토리지 변수값 참조)
+		const isWindowOpen = localStorage.getItem('newWindow')
+		window.addEventListener('storage', (event)=>{
+		if(event.newValue === 'false') {
+			$('html').css('overflow-y', 'scroll')
+		}
+		})
+	
+		// 레이어 닫기 클릭 시 스크롤 풀기
+		$(document).on('click', '.layer-hide-trigger', function(event) {
+			if($(this).hasClass('hide-layer-close')){
+			$('html').css('overflow-y', 'hidden')  
+			} else {
+			$('html').css('overflow-y', 'scroll');
+			}
+		});
+
+		// 목차 액티브 스타일
+		$('.info-box ul > li > a').click(function(e){  
+		$('.info-box ul > li').removeClass('is-active')
+		$(this).parent().addClass('is-active')
+		})
+
+		// 본인인증 방식 탭
+		$('.auth-area button').click(function(){
+		$('.auth-area button').not($(this)).removeClass('is-active')
+		$(this).addClass('is-active')
+		}).filter(':eq(0)').click();
+	
+		// 파일첨부 커스텀
+		$('.file').on('change', function() {
+		var fileName = $(this).val().split(/\\|\//).pop();
+		if (fileName) {
+			$(this).siblings('.upload-name').val(fileName);
+		} else {
+			$(this).siblings('.upload-name').val(''); // 비어있을 경우 초기화
+		}
+		});
+	
+		/* 윈도우 URL별 show hide 적용 */
+		let windowLocation = window.location.pathname;
+		let notAnimationWindow = ["LCP_001", "LCP_002", "LAP_101", "reqCertification", "crtfctPage", "ILP_002"];
+		if(!notAnimationWindow.some(window => windowLocation.includes(window))){ // 해당 문자열을 가지고 있지 않은 경우에만 아래 코드 실행
+		$('.birth-chk').hide();
+		$('.auth-area-in button').on('click',function(){
+			// 휴대폰 인증, 아이핀 클릭 시
+			if($(this).hasClass('mo-auth') || $(this).hasClass('i-pin')){
+			$('.resident-chk').hide();
+			$('.birth-chk').show()
+			// 간편인증, 공동인증서 클릭 시
+			} else {
+			$('.birth-chk').hide();
+			$('.resident-chk').show();
+			}
+		})
+		}
+	
+		// 아이디 찾기 인증방식 show, hide
+		$('input:radio[name=searchGbn]').click(function() {
+		if(this.value == "01")
+		{
+			$('.hp').css('display','');
+			$('.email').css('display','none');
+		}
+		else if(this.value == '02')
+		{
+			$('.hp').css('display','none');
+			$('.email').css('display','');
+		}
+		});
+	
+		// 본인인증 임시 값 숨기기
+		const actualValue = '135345';
+		$('#secure-value').text('●'.repeat(actualValue.length));
+		
+		// 공지사항 스와이퍼
+		// 250209 포탈용 공지사항 요소 제작 위해 스크립트 변경
+		var isPortalNat = document.querySelector('.portalNat .main-notice-detail .swiper');
+		var mainNotice = new Swiper('.main-notice-detail .swiper', {
+		allowTouchMove: false, // 터치 동작 비활성화
+		slidesPerView: 1,
+		spaceBetween: 20,
+		navigation: {
+			nextEl: '.main-notice-detail .swiper-button-next',
+			prevEl: '.main-notice-detail .swiper-button-prev',
+		},
+		breakpoints : 
+		isPortalNat ? { 360 :{ slidesPerView : 1 }, 1079: {slidesPerView: 1} }
+		:  { 360 : { slidesPerView : 1,}, 1079 :{ slidesPerView : 3 } }
+		});
+
+		// 20250210 :: 이민혁 포탈 지도 애니메이션 추가 
+		// js variable
+		const regions = document.querySelectorAll('.map-svg g')
+		const regionPaths = document.querySelectorAll('.map-svg g path')
+		const regionLinks = document.querySelectorAll('.region-card a')
+		const regionSvg = document.querySelector('.map-svg')
+		const regionOriginNextMap= new Map();
+
+		// jquery variable
+		const $region = $('.map-svg g');
+		const $regionLinks = $('.area_map .region_list a');
+		//const $regionSelectLinks = $('.main-info-region .custom-select-list li a')
+		const $regionSelectLinks = $('.select .main_region_select')
+
+		// SVG scale 애니메이션 좌표 중앙 설정
+		function regionCenterSet() {
+			regionPaths.forEach(regionPath => {
+
+				let regionSize = regionPath.getBBox(); // svg용 크기값 함수
+
+				// x, y 좌표값 중앙으로 설정 (해당 지역의 x 시작 좌표 + 너비의 절반 값 = 요소의 중앙)
+				let regionX = regionSize.x + regionSize.width / 2;
+				let regionY = regionSize.y + regionSize.height / 2;
+				regionPath.style.transformOrigin = `${regionX}px ${regionY}px`
+			})
+
+		}
+
+		// 애니메이션 좌표 중앙 초기 설정
+		regionCenterSet();
+
+		// 지도 scale 이벤트
+		function setRegionScale(ele, scale, event){
+
+			let regionG = ele.parentElement;
+
+			// 해당 호버한 엘리먼트의 값의 값이 지정되어 있지 않을 경우에만
+			if(!regionOriginNextMap.has(regionG)) {
+				regionOriginNextMap.set(regionG, regionG.nextElementSibling);
+			}
+			
+			let regionData = regionG.getAttribute('data-region')
+			let regionLink = document.querySelector(`.${regionData}`)	
+
+			// 요소가 여러개 있을 경우. center을 각각 지정해주고 요소의 갯 수 만큼 scale해줌
+			ele.parentNode.querySelectorAll('path').forEach(path => {
+				regionCenterSet();
+				setTimeout(()=> {
+					path.style.transform = `scale(${scale})`
+				}, 10)
+
+			})
+			if (event === 'mouseenter'){
+				regionSvg.appendChild(regionG)
+				regionG.classList.add('is-hover')
+				regionLink.classList.add('is-hover')
+			} else {
+				let originalNextSibling = regionOriginNextMap.get(regionG);
+				regionSvg.insertBefore(regionG, originalNextSibling)
+				regionG.classList.remove('is-hover')
+				regionLink.classList.remove('is-hover')
+			}
+		}
+
+		regionPaths.forEach(regionPath => {
+			// @param (event 객체 , scale값)  
+			regionPath.addEventListener('mouseenter', function(){
+				setRegionScale(regionPath, 1.2, event.type)
+			})
+			regionPath.addEventListener('mouseleave', function(){
+				setRegionScale(regionPath, 1, event.type)
+			})
+		})
+
+		// 클릭 지자체 이동 @param = 연결 링크 (메인에서만 사용)
+		$region.add($regionLinks).add($regionSelectLinks).click( function(event) {      
+
+			if($(this).closest('.detail').length == 0){ // detail(지역 안내 지도 전용 클래스)
+
+				let region = $(this).data('region');
+				let regionTitle = $(this).attr('title');
+				let linkHref; 
+				let linkMoveYes = confirm(`${regionTitle} 평생교육이용권으로 이동합니다.`)
+				event.preventDefault(); // a 태그 기본 이동 제어
+				if (linkMoveYes) {
+					linkHref = $(`.${region}`).attr('href');
+					//if (linkHref) {window.open(linkHref, '_blank');} // 경로 새창 열기
+					window.open("/reg/" + region, '_blank');
+				} else {
+					return; 
+				}
+			}
+		})
+		
+		// 클릭 지자체 이동 @param = 연결 링크 (메인에서만 사용)
+		$('#main_region_select').on('change', function(event) {
+			const region = $(this).val(); 
+			const regionTitle = $(this).find('option:selected').text();
+			console.log('선택값:', region, ' 텍스트 ', regionTitle);
+			let linkMoveYes = confirm(`${regionTitle} 평생교육이용권으로 이동합니다.`)
+			if (linkMoveYes) {
+				window.open("/reg/" + region, '_blank');
+			} else {
+				return; 
+			}
+		})
+		
+		// 클릭 관련사이트 이동 @param = 연결 링크 (메인에서만 사용)
+		$('#main_family_site').on('change', function(event) {
+			const url = $(this).val(); 
+			const urlTitle = $(this).find('option:selected').text();
+			console.log('선택값:', url, ' 텍스트 ', urlTitle);
+			let linkMoveYes = confirm(`${urlTitle} (으)로 이동합니다.`)
+			if (linkMoveYes) {
+				window.open(url, '_blank');
+			} else {
+				return; 
+			}
+		})
+
+
+		// 지도 링크 액티브 스타일  (호버시 연결된 svg에 이벤트 부착)
+		function setRegionLink(ele, event){
+			var regionData = ele.getAttribute('data-region')
+			var region = document.querySelector(`g[data-region="${regionData}"]`); 
+			var newEvent = new Event(event)
+
+			if (event == 'mouseenter') {
+
+				if(!region.classList.contains('is-hover')){
+					ele.classList.add('is-hover');					
+					ele.style.pointerEvents = 'auto';
+					region.querySelector('path').dispatchEvent(newEvent) 
+				}
+
+			} else if (event == 'mouseleave') {
+					ele.classList.remove('is-hover');
+					region.querySelector('path').dispatchEvent(newEvent) 
+			}
+		}
+
+		regionLinks.forEach(regionLink => {
+			regionLink.addEventListener('mouseenter', function(){
+				setRegionLink(regionLink, event.type)
+			})
+			regionLink.addEventListener('mouseleave', function(){
+				setRegionLink(regionLink, event.type)
+			})
+		})
+
+	/* Select Custom script */
+    //   $('.custom-select').customSelect();
+
+});
+
+
+
+
+/** 
+ * Note : 지도와 링크 이벤트 연결에서 링크에서 지도로의 연결은 
+ * 연결된 지도에 이미 hover 클래스가 있는 지 확인 (이벤트 중복 방지)
+ * 지도 내부에 링크가 들어가있는 경우 a 링크의 pointer event를 비활성화
+ * g 태그에는 jquery가 적용이 되지 않음
+ * */ 
