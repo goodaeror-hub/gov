@@ -449,14 +449,14 @@ function actionLogout(){
 
 //사용기관 로그인
 function fn_eduMove(){
-	var redirectURL = "/edu/login.do";
-	window.open(redirectURL);	
+	var redirectURL = "./login.html";
+	window.location.href = redirectURL;
 }
 
 //사용기관 등록신청 페이지
 function fn_eduSelMove(){
-	var redirectURL = "/edu/login.do?localNm=sel";
-	window.open(redirectURL);	
+	var redirectURL = "./login.html?mode=register";
+	window.location.href = redirectURL;
 }
 
 
@@ -828,7 +828,7 @@ function fn_eduSelMove(){
 			</ul>
 			<div class="hd_right">
 				<div class="hd_links">
-					<div class="item"><a href="javascript:fn_eduMove();" title="운영기관 로그인 및 등록 신청 새창으로" style="cursor: pointer;"><span>운영기관 로그인 및 등록 신청</span></a></div>
+					<div class="item"><a href="javascript:fn_eduMove();" title="운영기관 로그인 및 등록 신청 페이지로 이동" style="cursor: pointer;"><span>운영기관 로그인 및 등록 신청</span></a></div>
 					<!-- <div class="item"><a href="javascript:;" class="blank" target="_blank">포털 시스템</a></div> -->
 				</div>
 				<div class="hd_btns">
