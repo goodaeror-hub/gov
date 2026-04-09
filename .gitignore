@@ -8,4 +8,6 @@
 .xdg-cache/
 .vercel-login.out
 .vercel-login.err
+gcm-diagnose.log
+README.legacy.txt
 Thumbs.db
